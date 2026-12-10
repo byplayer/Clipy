@@ -9,9 +9,9 @@
 |---|---|
 | 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10） |
 | 2. `fork/customizations` | ✅ 実装完了（2026-12-10）。GitHub 上での workflow の無効化は未実施 |
-| 3. `feature/history-export-import` | 未着手 |
-| 4. `feature/search-window` | 未着手 |
-| 5. `main` の作り直し | 未着手 |
+| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機での確認は未実施 |
+| 4. `feature/search-window` | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施 |
+| 5. `main` の作り直し | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1） |
 | 6. 旧データの移行（export/import で行う） | 未着手 |
 | 7. 本家への PR | 未着手 |
 
@@ -281,17 +281,19 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    6. `install.sh` を移植
    7. 未実施: GitHub の Actions 設定で `CI` と `Release` を無効化する。`fork-ci.yml` を作るか検討する
    8. 未実施: `install.sh` でインストールし、アップデートペインの表示（`v1.4.1+fork.1`、「今すぐ確認」が無効）を実機で確認する
-3. **`feature/history-export-import`**（`clipy/develop` から作成）
+3. ✅ **`feature/history-export-import`**（`clipy/develop` から作成）
    1. 本家の SQLiteData の履歴モデルで export/import を実装する（データ層に慣れる目的も兼ねる）
    2. 旧 fork（2.x）の export 出力をテスト用フィクスチャにして、読み込めることをテストする
    3. 新しい設定画面に組み込み、文言を String Catalog に追加する
-4. **`feature/search-window`**（`clipy/develop` から作成。コミットは 5 章の 4 単位に分ける）
+4. ✅ **`feature/search-window`**（`clipy/develop` から作成。コミットは 5 章の 4 単位に分ける）
    1. （任意）本家に issue で「独立した検索ウィンドウ」を提案し、反応と PR の分け方を確認する
    2. コミット 1（本体）: `SearchService` を本家の `PasteboardHistoryRepository` / `SnippetRepository` で実装し、検索ウィンドウ・キーボードとマウス操作・貼り付け時の並べ替えを作る。ホットキー設定を本家の新しい設定画面に追加する（デフォルトは未設定）。文言を String Catalog に追加する
    3. コミット 2（プレビュー）: プレビューパネル
    4. コミット 3（あいまい一致）: `FuzzyMatch.swift` とテストを Swift Testing へ移し、検索結果の並び替えに使う。`LICENSE_FZF` を追加する
    5. コミット 4（削除）: 検索結果からの履歴削除と、そのテスト
-5. **`main` の作り直し**: `clipy/develop` を起点にして 2〜4 のブランチをすべてマージし、`origin/main` を置き換える（force push になるので、実行前に確認する）
+5. ✅ **`main` の作り直し**: `clipy/develop` を起点にして 2〜4 のブランチをすべてマージし、`origin/main` を置き換えた（`ab1127e` → force push）
+   - マージ時の衝突は `project.pbxproj` だけ（両ブランチのファイル追加のみなので両方を残した）
+   - `install.sh` の lint を「本家から変えた Swift ファイルだけを `--strict` で検査」に変更した。本家の既存コードに SwiftLint の違反があり、全体を検査すると必ず失敗するため
 6. **旧データの移行（export/import で行う）**
    1. 旧 fork（2.x）で、クリップボード履歴とスニペットを export する
    2. 旧 fork の Realm データを退避する（`~/Library/Application Support/com.clipy-app.Clipy/` 配下）。本家の自動移行処理が Realm v20 のファイルを読もうとして失敗したり、中途半端に取り込んだりしないようにするため
@@ -299,6 +301,21 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 7. **本家への PR**（いずれも本家の `develop` 向け。互いに独立しているので順番は自由）
    1. `feature/history-export-import`
    2. `feature/search-window`
+
+### 6.1 ローカルのディレクトリ構成
+
+ほかのリポジトリと同じく、`~/projects/private/mine/clipy` はソースを置かないフォルダにして、worktree を並べる。
+
+```text
+~/projects/private/mine/clipy/
+├── clipy-main/            [main]（.git 本体）
+├── clipy-upstream/        [fork/customizations]
+├── clipy-export-import/   [feature/history-export-import]
+└── clipy-search-window/   [feature/search-window]
+```
+
+- worktree を追加するときは `git -C clipy-main worktree add ../clipy-<name> <branch>` とする
+- フォルダを動かしたときは `git -C clipy-main worktree repair <各 worktree のパス>` でつながりを直す
 
 ## 7. 注意点
 
