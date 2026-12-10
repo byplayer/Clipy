@@ -147,7 +147,8 @@
   - `Release`（`release.yml`）: タグ `[0-9]+.[0-9]+.[0-9]+` の push で動き、secrets がないので失敗する。fork のタグは `1.4.1+fork.1` 形式なので一致しないが、念のため無効化する
   - `CI`（`CI.yml`）: すべての pull_request で `runs-on: xcode-27`（本家専用のランナー）を使う。fork 内で PR を作ると、ジョブが待ち状態のまま進まなくなるため無効化する
   - 手順: GitHub のリポジトリの Actions → 対象のワークフロー → 「Disable workflow」
-- fork 用の CI（`fork-ci.yml`）は未作成。GitHub ホストのランナーで Xcode 27 が使えるか確認してから作る
+- 本家の `CI` はそのまま残す（2026-12-10 決定）。`runs-on: xcode-27` は本家専用のランナーで、push の対象も `develop` / `master` だけなので、fork の `main` では動かない。fork 用の CI（`fork-ci.yml`）も作らず、テストは `install.sh` で手元で回す
+- 本家の `Release` はタグの push で動き、本家の secrets が必要なので fork では不要。GitHub の Actions 設定で無効にする（タグを push しなければ実害はない）
 - ad-hoc 署名だと、ビルドのたびにアクセシビリティ権限を求められることがある。気になる場合は、`Fork.xcconfig` で自分の Apple Development 証明書を指定する（無料の Apple ID でも作れる）
 
 ### 4.3 Sparkle の無効化
@@ -282,7 +283,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    4. `CHANGELOG.fork.md` を作成（4.5）
    5. Firebase（クラッシュレポートと利用ログ）を `CLIPY_FORK` で無効化し、設定の「診断」を隠す（4.6）
    6. `install.sh` を移植
-   7. 未実施: GitHub の Actions 設定で `CI` と `Release` を無効化する。`fork-ci.yml` を作るか検討する
+   7. `CI` はそのまま残し、`fork-ci.yml` も作らないことにした（4.2）。`Release` は GitHub の Actions 設定で無効にする（未実施）
    8. 未実施: `install.sh` でインストールし、アップデートペインの表示（`v1.4.1+fork.1`、「今すぐ確認」が無効）を実機で確認する
 3. ✅ **`feature/history-export-import`**（`clipy/develop` から作成）
    1. 本家の SQLiteData の履歴モデルで export/import を実装する（データ層に慣れる目的も兼ねる）
