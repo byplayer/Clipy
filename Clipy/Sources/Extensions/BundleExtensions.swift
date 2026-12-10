@@ -23,6 +23,25 @@ extension Bundle {
     }
 
     var appVersion: String? {
+        #if CLIPY_FORK
+        return forkAppVersion
+        #else
         return infoDictionary?["CFBundleShortVersionString"] as? String
+        #endif
     }
 }
+
+#if CLIPY_FORK
+// MARK: - Fork: Version
+extension Bundle {
+    /// `<upstream version>+<fork version>`, e.g. `1.4.1+fork.1`. The fork part comes from
+    /// `ClipyForkVersion` in Info.plist, which is set by `CLIPY_FORK_VERSION` in Fork.xcconfig.
+    var forkAppVersion: String? {
+        guard let version = infoDictionary?["CFBundleShortVersionString"] as? String else { return nil }
+        guard let forkVersion = infoDictionary?["ClipyForkVersion"] as? String, !forkVersion.isEmpty else {
+            return version
+        }
+        return "\(version)+\(forkVersion)"
+    }
+}
+#endif

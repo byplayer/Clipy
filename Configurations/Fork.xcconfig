@@ -1,0 +1,18 @@
+//
+//  Fork.xcconfig
+//
+//  Fork-only build settings for byplayer/Clipy.
+//  Included from Clipy.xcconfig via `#include?`. Keep upstream files untouched where possible
+//  and put fork customizations here (see CHANGELOG.fork.md).
+//
+
+// Sign builds ad-hoc. The default CodeSigning.xcconfig requires the upstream maintainer's
+// certificate and fastlane match profiles.
+#include "Configurations/CodeSigning-AdHoc.xcconfig"
+
+// Enables fork-only code paths (`#if CLIPY_FORK`), e.g. disabling Sparkle updates.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) CLIPY_FORK
+
+// Fork release number on top of the upstream version: <upstream>+<CLIPY_FORK_VERSION>.
+// Reset to fork.1 whenever the upstream version (CFBundleShortVersionString) changes.
+CLIPY_FORK_VERSION = fork.1
