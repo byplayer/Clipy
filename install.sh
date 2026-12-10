@@ -34,9 +34,10 @@ if [ ! -f Configurations/Fork.xcconfig ]; then
     exit 1
 fi
 
-# Pipe through xcpretty when available
+# Pipe through xcpretty when it works. A broken xcpretty (for example, a Ruby or Bundler error)
+# would fail the pipe even when xcodebuild succeeds, so check that it runs first.
 run_xcodebuild() {
-    if command -v xcpretty &> /dev/null; then
+    if command -v xcpretty &> /dev/null && xcpretty --version &> /dev/null; then
         xcodebuild "$@" | xcpretty
     else
         xcodebuild "$@"
