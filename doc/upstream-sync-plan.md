@@ -9,10 +9,10 @@
 |---|---|
 | 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10） |
 | 2. `fork/customizations` | ✅ 実装完了（2026-12-10）。GitHub 上での workflow の無効化は未実施 |
-| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機での確認は未実施 |
+| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認 |
 | 4. `feature/search-window` | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施 |
 | 5. `main` の作り直し | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1） |
-| 6. 旧データの移行（export/import で行う） | 未着手 |
+| 6. 旧データの移行（export/import で行う） | ✅ 完了（2026-12-10）。旧データは `~/clipy-legacy-backup-20261210/` に退避 |
 | 7. 本家への PR | 未着手 |
 
 ## 1. 背景と方針
@@ -294,10 +294,11 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 5. ✅ **`main` の作り直し**: `clipy/develop` を起点にして 2〜4 のブランチをすべてマージし、`origin/main` を置き換えた（`ab1127e` → force push）
    - マージ時の衝突は `project.pbxproj` だけ（両ブランチのファイル追加のみなので両方を残した）
    - `install.sh` の lint を「本家から変えた Swift ファイルだけを `--strict` で検査」に変更した。本家の既存コードに SwiftLint の違反があり、全体を検査すると必ず失敗するため
-6. **旧データの移行（export/import で行う）**
+6. ✅ **旧データの移行（export/import で行う）**
    1. 旧 fork（2.x）で、クリップボード履歴とスニペットを export する
    2. 旧 fork の Realm データを退避する（`~/Library/Application Support/com.clipy-app.Clipy/` 配下）。本家の自動移行処理が Realm v20 のファイルを読もうとして失敗したり、中途半端に取り込んだりしないようにするため
    3. 新しい `main` のビルドを起動し、空の状態から履歴とスニペットを import する
+   - 実施時に、約 1,000 件の import でアプリが固まる問題が見つかった。1 件ずつ保存していたため、変更通知のたびにメニューを作り直していた。1 回の書き込みでまとめて保存するように直した（`feature/history-export-import`）
 7. **本家への PR**（いずれも本家の `develop` 向け。互いに独立しているので順番は自由）
    1. `feature/history-export-import`
    2. `feature/search-window`
