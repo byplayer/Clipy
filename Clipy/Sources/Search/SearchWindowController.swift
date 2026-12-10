@@ -78,6 +78,7 @@ final class SearchWindowController: NSObject {
         tableView.onEnter = { [weak self] in self?.pasteSelectedItem() }
         tableView.onEscape = { [weak self] in self?.close() }
         tableView.onTab = { [weak self] in self?.focusSearchField() }
+        tableView.onDelete = { [weak self] in self?.deleteSelectedItem() }
         return tableView
     }()
 
@@ -165,6 +166,22 @@ extension SearchWindowController {
         guard tableView.clickedRow >= 0 else { return }
         selectRow(tableView.clickedRow)
         pasteSelectedItem()
+    }
+
+    /// Deletes the selected history item and selects the next one. Snippets cannot be deleted here.
+    private func deleteSelectedItem() {
+        let row = tableView.selectedRow
+        guard let item = selectedItem, searchService.delete(item) else {
+            NSSound.beep()
+            return
+        }
+        results.remove(at: row)
+        tableView.removeRows(at: IndexSet(integer: row), withAnimation: .effectFade)
+        if results.isEmpty {
+            focusSearchField()
+        }
+        selectRow(results.isEmpty ? nil : min(row, results.count - 1))
+        updatePreview()
     }
 
     private func pasteSelectedItem() {
@@ -297,6 +314,7 @@ final class SearchResultTableView: NSTableView {
     var onEnter: (() -> Void)?
     var onEscape: (() -> Void)?
     var onTab: (() -> Void)?
+    var onDelete: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
         switch event.specialKey {
@@ -304,6 +322,8 @@ final class SearchResultTableView: NSTableView {
             onEnter?()
         case .tab, .backTab:
             onTab?()
+        case .delete, .deleteForward:
+            onDelete?()
         default:
             if event.keyCode == 53 { // Escape
                 onEscape?()

@@ -129,6 +129,25 @@ struct SearchServiceTests {
 
         #expect(item.title == "Snippet content second line")
     }
+
+    @Test
+    func deleteHistory() throws {
+        saveHistory("keep", updateAt: 1)
+        saveHistory("delete", updateAt: 2)
+        let item = try #require(service.search("delete").first)
+
+        #expect(service.delete(item))
+        #expect(service.search("").map(\.title) == ["keep"])
+    }
+
+    @Test
+    func snippetsAreNotDeleted() throws {
+        insertSnippets(folder: "Folder", snippets: [("Snippet", "Content")])
+        let item = try #require(service.search("snippet").first)
+
+        #expect(!service.delete(item))
+        #expect(service.search("snippet").map(\.title) == ["Snippet"])
+    }
 }
 
 // MARK: - Helpers

@@ -82,6 +82,14 @@ struct SearchService {
             .map(\.item)
     }
 
+    /// Deletes a history item. Returns `false` for snippets, which are edited in the snippet editor.
+    @discardableResult
+    func delete(_ item: SearchResultItem) -> Bool {
+        guard case .history(let id) = item.kind else { return false }
+        pasteboardHistoryRepository.deleteHistory(id: id)
+        return true
+    }
+
     private struct Rank: Comparable {
         let score: Int
         let index: Int
