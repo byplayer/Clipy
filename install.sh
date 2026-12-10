@@ -3,8 +3,10 @@
 #
 # Usage: ./install.sh [--ignore-lint] [--skip-test] [--dry-run]
 #
-# Signing comes from Configurations/Fork.xcconfig (ad-hoc). The app is not re-signed after the
-# build, so that macOS keeps the Accessibility permission as long as the signature is unchanged.
+# Signing comes from Configurations/Fork.xcconfig: ad-hoc by default, or your certificate when
+# Configurations/Fork.local.xcconfig exists (see Fork.local.xcconfig.example). With ad-hoc signing,
+# macOS asks for the Accessibility permission again after every rebuild. The app is not re-signed
+# after the build.
 set -xe -o pipefail
 
 PROJECT="Clipy.xcodeproj"

@@ -1,0 +1,16 @@
+//
+//  Fork.local.xcconfig.example
+//
+//  Copy this file to Configurations/Fork.local.xcconfig (ignored by git) to sign fork builds
+//  with your own certificate instead of ad-hoc. macOS then keeps the Accessibility permission
+//  when you rebuild, because it identifies the app by the certificate instead of the build.
+//
+//  An "Apple Development" certificate works, including one from a free Apple ID
+//  (Xcode > Settings > Accounts > Manage Certificates). Find the team ID in the certificate's
+//  Organizational Unit (OU), for example with:
+//  security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+//
+
+CODE_SIGN_IDENTITY[config=Debug] = Apple Development
+CODE_SIGN_IDENTITY[config=Release] = Apple Development
+DEVELOPMENT_TEAM = YOUR_TEAM_ID

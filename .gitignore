@@ -162,3 +162,6 @@ Packages/*/Package.resolved
 
 # dmgbuild
 *.dmg
+
+# Fork-only machine-local build settings (see Configurations/Fork.local.xcconfig.example)
+Configurations/Fork.local.xcconfig
