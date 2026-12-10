@@ -24,6 +24,7 @@ final class SearchWindowController: NSObject {
     private let searchService = SearchService()
     private(set) var results = [SearchResultItem]()
     private var searchTask: Task<Void, Never>?
+    private lazy var previewPanel = SearchPreviewPanel()
 
     private lazy var panel: SearchPanel = {
         let panel = SearchPanel(
@@ -93,11 +94,17 @@ final class SearchWindowController: NSObject {
         search("")
         panel.makeKeyAndOrderFront(nil)
         focusSearchField()
+        updatePreview()
     }
 
     func close() {
         searchTask?.cancel()
+        previewPanel.orderOut(nil)
         panel.orderOut(nil)
+    }
+
+    private func updatePreview() {
+        previewPanel.update(with: selectedItem, beside: panel)
     }
 }
 
@@ -223,6 +230,10 @@ extension SearchWindowController: NSTableViewDataSource, NSTableViewDelegate {
             ?? SearchResultCellView()
         cell.configure(with: results[row])
         return cell
+    }
+
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        updatePreview()
     }
 }
 
