@@ -126,12 +126,13 @@ struct GeneralSettingsView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
 
-            SettingsSection(title: .Settings.preferredLanguage, bottomDivider: true) {
+            SettingsSection(title: .Settings.preferredLanguage, bottomDivider: Self.showsDiagnostics) {
                 PreferredLanguagePicker()
                 Text(.Settings.changesTakeEffectTheNextTimeClipyLaunches)
                     .settingDescription()
             }
 
+            #if !CLIPY_FORK
             SettingsSection(title: .Settings.diagnostics) {
                 Toggle(
                     .Settings.sendCrashReportsAndUsageLogs,
@@ -140,6 +141,7 @@ struct GeneralSettingsView: View {
                 Text(.Settings.changesTakeEffectTheNextTimeClipyLaunchesUsageLogsDoNotIncludePersonalInformationOrCopiedContent)
                     .settingDescription()
             }
+            #endif
         }
     }
 }
@@ -222,4 +224,13 @@ private struct HistoryBackupButtons: View {
         }
         alert.runModal()
     }
+}
+
+// Fork builds never send crash reports or usage logs, so the diagnostics setting is hidden.
+private extension GeneralSettingsView {
+    #if CLIPY_FORK
+    static let showsDiagnostics = false
+    #else
+    static let showsDiagnostics = true
+    #endif
 }
