@@ -143,9 +143,9 @@
   - `SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) CLIPY_FORK`
   - `CLIPY_FORK_VERSION = fork.1`
 - **fastlane match とは**: 署名用の証明書とプロビジョニングプロファイルを暗号化して Git リポジトリなどに保管し、チームや CI で共有するツール。本家はこれで Developer ID 署名・公証済みの DMG を作っている。本家メンテナーの証明書が前提なので、fork では使えない
-- **workflow は削除せず、GitHub の Actions 設定で無効化する**（ファイルを触らないので、本家とのコンフリクトが起きない）
+- **workflow は削除しない**。不要なものは GitHub の Actions 設定で無効化する（ファイルを触らないので、本家とのコンフリクトが起きない）
   - `Release`（`release.yml`）: タグ `[0-9]+.[0-9]+.[0-9]+` の push で動き、secrets がないので失敗する。fork のタグは `1.4.1+fork.1` 形式なので一致しないが、念のため無効化する
-  - `CI`（`CI.yml`）: すべての pull_request で `runs-on: xcode-27`（本家専用のランナー）を使う。fork 内で PR を作ると、ジョブが待ち状態のまま進まなくなるため無効化する
+  - `CI`（`CI.yml`）: すべての pull_request で `runs-on: xcode-27`（本家専用のランナー）を使う。fork 内で PR を作るとジョブが待ち状態のまま進まなくなるが、fork 内では PR を作らないので**無効化しない**（下の決定を参照）
   - 手順: GitHub のリポジトリの Actions → 対象のワークフロー → 「Disable workflow」
 - 本家の `CI` はそのまま残す（2026-12-10 決定）。`runs-on: xcode-27` は本家専用のランナーで、push の対象も `develop` / `master` だけなので、fork の `main` では動かない。fork 用の CI（`fork-ci.yml`）も作らず、テストは `install.sh` で手元で回す
 - 本家の `Release` はタグの push で動き、本家の secrets が必要なので fork では不要。GitHub の Actions 設定で無効にする（タグを push しなければ実害はない）
