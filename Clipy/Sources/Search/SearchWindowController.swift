@@ -18,15 +18,29 @@ import Dependencies
 @MainActor
 final class SearchWindowController: NSObject {
     // MARK: - Properties
-    @Dependency(\.pasteService)
-    private var pasteService
-
     private let searchService = SearchService()
+    private let paste: @MainActor (SearchResultItem.Kind) -> Void
     private(set) var results = [SearchResultItem]()
     private var searchTask: Task<Void, Never>?
-    private lazy var previewPanel = SearchPreviewPanel()
+    private(set) lazy var previewPanel = SearchPreviewPanel()
 
-    private lazy var panel: SearchPanel = {
+    /// - Parameter paste: Pastes the chosen item. Tests replace it to check what is pasted.
+    init(paste: @escaping @MainActor (SearchResultItem.Kind) -> Void = SearchWindowController.pasteWithPasteService) {
+        self.paste = paste
+        super.init()
+    }
+
+    static func pasteWithPasteService(_ kind: SearchResultItem.Kind) {
+        @Dependency(\.pasteService) var pasteService
+        switch kind {
+        case .history(let id):
+            pasteService.paste(id: id)
+        case .snippet(let id):
+            pasteService.paste(id: id)
+        }
+    }
+
+    private(set) lazy var panel: SearchPanel = {
         let panel = SearchPanel(
             contentRect: NSRect(x: 0, y: 0, width: Layout.width, height: Layout.height),
             styleMask: [.titled, .fullSizeContentView, .nonactivatingPanel],
@@ -51,7 +65,7 @@ final class SearchWindowController: NSObject {
         return panel
     }()
 
-    private lazy var searchField: NSSearchField = {
+    private(set) lazy var searchField: NSSearchField = {
         let field = NSSearchField()
         field.placeholderString = String(localized: .search)
         field.font = .systemFont(ofSize: 18)
@@ -110,8 +124,8 @@ final class SearchWindowController: NSObject {
 }
 
 // MARK: - Search
-private extension SearchWindowController {
-    func scheduleSearch(_ query: String) {
+extension SearchWindowController {
+    private func scheduleSearch(_ query: String) {
         searchTask?.cancel()
         searchTask = Task { [weak self] in
             // Wait briefly so fast typing triggers only one search.
@@ -122,6 +136,7 @@ private extension SearchWindowController {
     }
 
     func search(_ query: String) {
+        searchTask = nil
         results = searchService.search(query)
         tableView.reloadData()
         selectRow(results.isEmpty ? nil : 0)
@@ -130,6 +145,13 @@ private extension SearchWindowController {
 
 // MARK: - Selection
 extension SearchWindowController {
+    /// Runs the debounced search now, so Return right after typing uses the latest text.
+    func flushPendingSearch() {
+        guard let searchTask else { return }
+        searchTask.cancel()
+        search(searchField.stringValue)
+    }
+
     var selectedItem: SearchResultItem? {
         results.indices.contains(tableView.selectedRow) ? results[tableView.selectedRow] : nil
     }
@@ -190,12 +212,7 @@ extension SearchWindowController {
             return
         }
         close()
-        switch item.kind {
-        case .history(let id):
-            pasteService.paste(id: id)
-        case .snippet(let id):
-            pasteService.paste(id: id)
-        }
+        paste(item.kind)
     }
 }
 
@@ -219,11 +236,7 @@ extension SearchWindowController: NSSearchFieldDelegate {
         case #selector(NSResponder.moveDown(_:)):
             moveSelection(by: 1)
         case #selector(NSResponder.insertNewline(_:)):
-            // Search the latest text in case the debounced search has not run yet.
-            if searchTask != nil {
-                searchTask?.cancel()
-                search(searchField.stringValue)
-            }
+            flushPendingSearch()
             pasteSelectedItem()
         case #selector(NSResponder.cancelOperation(_:)):
             close()
