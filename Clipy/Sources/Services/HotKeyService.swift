@@ -26,6 +26,8 @@ final class HotKeyService: NSObject {
     private var menuManager
     @Dependency(\.clipService)
     private var clipService
+    @Dependency(\.searchWindowController)
+    private var searchWindowController
 
     @Shared(.settingsKeyCombo)
     private var settingsKeyCombo
@@ -39,6 +41,8 @@ final class HotKeyService: NSObject {
     private var editSnippetsKeyCombo
     @Shared(.clearHistoryKeyCombo)
     private var clearHistoryKeyCombo
+    @Shared(.searchWindowKeyCombo)
+    private var searchWindowKeyCombo
     @Shared(.folderKeyCombos)
     private var folderKeyCombos
     @Shared(.showsSearchBar)
@@ -60,6 +64,8 @@ extension HotKeyService {
         changeEditSnippetsKeyCombo(editSnippetsKeyCombo)
         // Clear History
         changeClearHistoryKeyCombo(clearHistoryKeyCombo)
+        // Search Window
+        changeSearchWindowKeyCombo(searchWindowKeyCombo)
         // Settings
         changeSettingsKeyCombo(settingsKeyCombo)
     }
@@ -94,6 +100,20 @@ extension HotKeyService {
         guard let keyCombo = keyCombo else { return }
         let hotkey = HotKey(identifier: "ClearHistory", keyCombo: keyCombo) { [weak self] _ in
             self?.clipService.clearAllHistory()
+        }
+        hotkey.register()
+    }
+
+    func changeSearchWindowKeyCombo(_ keyCombo: KeyCombo?) {
+        $searchWindowKeyCombo.withLock { $0 = keyCombo }
+        // Reset hotkey
+        HotKeyCenter.shared.unregisterHotKey(with: "SearchWindow")
+        // Register new hotkey
+        guard let keyCombo = keyCombo else { return }
+        let hotkey = HotKey(identifier: "SearchWindow", keyCombo: keyCombo) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.searchWindowController.show()
+            }
         }
         hotkey.register()
     }
