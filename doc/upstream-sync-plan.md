@@ -8,7 +8,7 @@
 | ステップ | 状態 |
 |---|---|
 | 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10） |
-| 2. `fork/customizations` | ✅ 実装完了（2026-12-10）。GitHub 上での workflow の無効化は未実施 |
+| 2. `fork/customizations` | ✅ 完了（2026-12-10）。Release ワークフローは無効化済み、CI はそのまま |
 | 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認 |
 | 4. `feature/search-window` | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施 |
 | 5. `main` の作り直し | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1） |
@@ -148,7 +148,7 @@
   - `CI`（`CI.yml`）: すべての pull_request で `runs-on: xcode-27`（本家専用のランナー）を使う。fork 内で PR を作るとジョブが待ち状態のまま進まなくなるが、fork 内では PR を作らないので**無効化しない**（下の決定を参照）
   - 手順: GitHub のリポジトリの Actions → 対象のワークフロー → 「Disable workflow」
 - 本家の `CI` はそのまま残す（2026-12-10 決定）。`runs-on: xcode-27` は本家専用のランナーで、push の対象も `develop` / `master` だけなので、fork の `main` では動かない。fork 用の CI（`fork-ci.yml`）も作らず、テストは `install.sh` で手元で回す
-- 本家の `Release` はタグの push で動き、本家の secrets が必要なので fork では不要。GitHub の Actions 設定で無効にする（タグを push しなければ実害はない）
+- 本家の `Release` はタグの push で動き、本家の secrets が必要なので fork では不要。2026-12-10 に `gh workflow disable` で無効にした
 - ad-hoc 署名だと、ビルドのたびにアクセシビリティ権限を求められることがある。気になる場合は、`Fork.xcconfig` で自分の Apple Development 証明書を指定する（無料の Apple ID でも作れる）
 
 ### 4.3 Sparkle の無効化
@@ -283,7 +283,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    4. `CHANGELOG.fork.md` を作成（4.5）
    5. Firebase（クラッシュレポートと利用ログ）を `CLIPY_FORK` で無効化し、設定の「診断」を隠す（4.6）
    6. `install.sh` を移植
-   7. `CI` はそのまま残し、`fork-ci.yml` も作らないことにした（4.2）。`Release` は GitHub の Actions 設定で無効にする（未実施）
+   7. `CI` はそのまま残し、`fork-ci.yml` も作らないことにした（4.2）。`Release`（Build DMG and Create Draft Release）は `gh workflow disable` で無効にした（2026-12-10）
    8. 未実施: `install.sh` でインストールし、アップデートペインの表示（`v1.4.1+fork.1`、「今すぐ確認」が無効）を実機で確認する
 3. ✅ **`feature/history-export-import`**（`clipy/develop` から作成）
    1. 本家の SQLiteData の履歴モデルで export/import を実装する（データ層に慣れる目的も兼ねる）
