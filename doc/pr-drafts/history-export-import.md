@@ -47,7 +47,7 @@ The exported file contains clipboard contents in plain text. It is written only 
 - `PasteboardHistoryTransfer` (new): builds and parses the XML, and imports through `PasteboardHistoryRepository`. It is a dependency (`\.pasteboardHistoryTransfer`), so it can be tested with an in-memory database.
 - `PasteboardHistoryRepository`: adds `save(_:)`, which saves several histories in one transaction. The existing `save(id:content:updateAt:)` now calls it, and its behavior is unchanged.
 - `GeneralSettingsView`: adds the **History backup** section, with `NSSavePanel`, `NSOpenPanel` and `NSAlert`.
-- `Settings.xcstrings`: 7 new strings for all supported languages. **All translations other than English are machine translations** <!-- TODO: say "(Japanese checked by a native speaker)" after checking ja -->, so please let me know if you prefer to leave some languages untranslated.
+- `Settings.xcstrings`: 7 new strings for all supported languages. Japanese was checked by a native speaker and uses the same terms as the snippet editor. **The other translations are machine translations**, so please let me know if you prefer to leave some languages untranslated.
 
 ### Tests
 
