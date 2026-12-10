@@ -1,0 +1,139 @@
+//
+//  SearchServiceTests.swift
+//
+//  Clipy
+//  GitHub: https://github.com/clipy
+//  HP: https://clipy-app.com
+//
+//  Copyright © 2015-2026 Clipy Project.
+//
+
+import AppKit
+import Dependencies
+import DependenciesTestSupport
+import Sharing
+import SQLiteData
+import Testing
+@testable import Clipy
+
+@MainActor
+@Suite(
+    .dependencies {
+        try $0.bootstrapDatabase()
+        $0.pasteboardHistoryRepository = PasteboardHistoryRepository()
+        $0.snippetRepository = SnippetRepository()
+    }
+)
+struct SearchServiceTests {
+    let historyRepository = PasteboardHistoryRepository()
+    let snippetRepository = SnippetRepository()
+    let service = SearchService()
+
+    @Test
+    func emptyQueryReturnsRecentHistory() {
+        setReordersClipsAfterPasting(true)
+        saveHistory("Old", updateAt: 1)
+        saveHistory("New", updateAt: 2)
+        insertSnippets(folder: "Folder", snippets: [("Snippet", "Content")])
+
+        #expect(service.search("").map(\.title) == ["New", "Old"])
+        #expect(service.search("  ").map(\.title) == ["New", "Old"])
+        #expect(service.search("", limit: 1).map(\.title) == ["New"])
+    }
+
+    @Test
+    func queryReturnsHistoryThenSnippets() throws {
+        setReordersClipsAfterPasting(true)
+        saveHistory("apple pie", updateAt: 1)
+        saveHistory("banana", updateAt: 2)
+        saveHistory("green apple", updateAt: 3)
+        insertSnippets(folder: "Fruits", snippets: [("Apple", "Red fruit"), ("Banana", "Yellow fruit")])
+
+        let results = service.search("apple")
+
+        #expect(results.map(\.title) == ["green apple", "apple pie", "Apple"])
+        let snippet = try #require(results.last)
+        #expect(snippet.detail == "Fruits")
+        #expect(snippet.content == "Apple\nRed fruit")
+        #expect(snippet.symbolName == "text.quote")
+        guard case .snippet = snippet.kind else {
+            Issue.record("Expected a snippet result")
+            return
+        }
+    }
+
+    @Test
+    func multipleWordsMatchAllWords() {
+        saveHistory("red apple", updateAt: 1)
+        saveHistory("green apple", updateAt: 2)
+        saveHistory("red cherry", updateAt: 3)
+
+        #expect(service.search("apple red").map(\.title) == ["red apple"])
+    }
+
+    @Test
+    func resultsAreLimited() {
+        (1...5).forEach { saveHistory("item \($0)", updateAt: $0) }
+        insertSnippets(folder: "Folder", snippets: [("item snippet", "")])
+
+        #expect(service.search("item", limit: 3).count == 3)
+    }
+
+    @Test
+    func disabledSnippetsAreExcluded() throws {
+        let folder = try #require(insertSnippets(folder: "Folder", snippets: [("Enabled", ""), ("Disabled", "")]).first)
+        let disabled = try #require(folder.snippets.last)
+        snippetRepository.updateSnippetIsEnabled(disabled.id, isEnabled: false)
+
+        #expect(service.search("abled").map(\.title) == ["Enabled"])
+    }
+
+    @Test
+    func historyTitleIsSingleLine() throws {
+        saveHistory("  first line\nsecond\tline  ", updateAt: 1)
+
+        let item = try #require(service.search("").first)
+
+        #expect(item.title == "first line second line")
+        #expect(item.content == "  first line\nsecond\tline  ")
+        #expect(item.detail == nil)
+    }
+
+    @Test
+    func historyWithoutTextUsesTypeName() throws {
+        let image = try #require(PasteboardContent(assets: [.init(type: .tiff, data: Data([0x00]))]))
+        historyRepository.save(id: PasteboardHistory.ID(rawValue: "image"), content: image, updateAt: 1)
+
+        let item = try #require(service.search("").first)
+
+        #expect(item.title == "(Image)")
+        #expect(item.kind == .history(PasteboardHistory.ID(rawValue: "image")))
+    }
+
+    @Test
+    func snippetWithoutTitleUsesContent() throws {
+        insertSnippets(folder: "Folder", snippets: [("", "Snippet content\nsecond line")])
+
+        let item = try #require(service.search("content").first)
+
+        #expect(item.title == "Snippet content second line")
+    }
+}
+
+// MARK: - Helpers
+private extension SearchServiceTests {
+    func setReordersClipsAfterPasting(_ value: Bool) {
+        @Shared(.reordersClipsAfterPasting) var reordersClipsAfterPasting
+        $reordersClipsAfterPasting.withLock { $0 = value }
+    }
+
+    func saveHistory(_ string: String, updateAt: Int) {
+        let content = PasteboardContent(assets: [.init(type: .string, data: Data(string.utf8))])!
+        historyRepository.save(id: PasteboardHistory.ID(rawValue: content.hash), content: content, updateAt: updateAt)
+    }
+
+    @discardableResult
+    func insertSnippets(folder: String, snippets: [(title: String, content: String)]) -> [SnippetFolderDetail] {
+        snippetRepository.insertFolders([(title: folder, snippets: snippets)]) ?? []
+    }
+}
