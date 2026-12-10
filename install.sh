@@ -46,7 +46,23 @@ run_xcodebuild() {
 # --- Lint ---
 if [ "$IGNORE_LINT" = false ]; then
     if command -v swiftlint &> /dev/null; then
-        swiftlint --quiet --strict
+        # Lint only the Swift files changed from upstream, strictly. Upstream code has existing
+        # violations and upstream does not run SwiftLint in CI, so a full lint would always fail.
+        # Pass files, not directories: SwiftLint ignores directory arguments when `included` is set.
+        UPSTREAM_REF="clipy/develop"
+        if git rev-parse --quiet --verify "$UPSTREAM_REF" > /dev/null; then
+            BASE=$(git merge-base HEAD "$UPSTREAM_REF")
+            CHANGED_SWIFT_FILES=()
+            while IFS= read -r file; do
+                CHANGED_SWIFT_FILES+=("$file")
+            done < <(git diff --name-only --diff-filter=d "$BASE" -- '*.swift')
+            if [ ${#CHANGED_SWIFT_FILES[@]} -gt 0 ]; then
+                swiftlint lint --quiet --strict "${CHANGED_SWIFT_FILES[@]}"
+            fi
+        else
+            echo "Remote branch $UPSTREAM_REF not found. Run \`git remote add clipy git@github.com:Clipy/Clipy.git && git fetch clipy\`, or use --ignore-lint."
+            exit 1
+        fi
     else
         echo "swiftlint could not be found. Please rerun the script as \`./install.sh --ignore-lint\`."
         echo "To install swiftlint, run \`brew install swiftlint\`"
