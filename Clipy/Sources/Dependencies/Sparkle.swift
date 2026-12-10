@@ -35,6 +35,9 @@ extension DependencyValues {
 
     private enum SparkleKey: DependencyKey {
         static var liveValue: Sparkle {
+            #if CLIPY_FORK
+            return .forkDisabled
+            #else
             let updaterController = SPUStandardUpdaterController(
                 startingUpdater: false,
                 updaterDelegate: nil,
@@ -72,6 +75,24 @@ extension DependencyValues {
                     updaterController.checkForUpdates(sender)
                 }
             )
+            #endif
         }
     }
 }
+
+#if CLIPY_FORK
+// MARK: - Fork: Disabled Updates
+extension Sparkle {
+    /// byplayer/Clipy fork builds never check for updates, so the upstream appcast cannot replace them.
+    static let forkDisabled = Sparkle(
+        configure: {},
+        setAutomaticallyChecksForUpdates: { _ in },
+        setUpdateCheckInterval: { _ in },
+        automaticallyChecksForUpdates: { Just(false).eraseToAnyPublisher() },
+        updateCheckInterval: { Just(TimeInterval(86_400)).eraseToAnyPublisher() },
+        lastUpdateCheckDate: { Just(nil).eraseToAnyPublisher() },
+        canCheckForUpdates: { Just(false).eraseToAnyPublisher() },
+        checkForUpdates: { _ in }
+    )
+}
+#endif

@@ -53,5 +53,7 @@
 	<string>dsa_pub.pem</string>
 	<key>SUPublicEDKey</key>
 	<string>IxLVywb2tpxuJi02oxH/bAZ2OEyhY6/MoVTLMaQnbSU=</string>
+	<key>ClipyForkVersion</key>
+	<string>$(CLIPY_FORK_VERSION)</string>
 </dict>
 </plist>

@@ -11,3 +11,6 @@
 //
 
 #include "Configurations/CodeSigning.xcconfig"
+
+// Fork-only settings (byplayer/Clipy). The file is absent upstream, so this include is a no-op there.
+#include? "Configurations/Fork.xcconfig"
