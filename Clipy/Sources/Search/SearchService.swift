@@ -43,7 +43,9 @@ struct SearchService {
     @Shared(.reordersClipsAfterPasting)
     private var reordersClipsAfterPasting
 
-    /// Returns recent history for an empty query. Otherwise returns matching history followed by matching snippets.
+    /// Returns recent history for an empty query.
+    /// Otherwise returns history and snippets that fuzzy match the query, best matches first.
+    /// Results with the same score keep their order: history in the menu order, then snippets in folder order.
     func search(_ query: String, limit: Int = Self.resultLimit) -> [SearchResultItem] {
         let sortsByCreatedAt = !reordersClipsAfterPasting
         let trimmedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -54,17 +56,39 @@ struct SearchService {
         }
 
         let histories = pasteboardHistoryRepository
-            .searchHistoryDetails(
-                query: trimmedQuery,
-                sortsByCreatedAt: sortsByCreatedAt,
-                includesThumbnailAsset: false,
-                limit: limit
-            )
-            .map { SearchResultItem(history: $0.history) }
-        let snippets = snippetRepository
-            .searchSnippets(query: trimmedQuery, folderID: nil, limit: limit)
-            .map(SearchResultItem.init(snippet:))
-        return Array((histories + snippets).prefix(limit))
+            .fetchHistoryDetails(sortsByCreatedAt: sortsByCreatedAt, includesThumbnailAsset: false, limit: .max)
+            .map { detail in
+                let item = SearchResultItem(history: detail.history)
+                return (item: item, texts: [item.content.isEmpty ? item.title : item.content])
+            }
+        let snippets = snippetRepository.fetchFolderDetails()
+            .filter(\.folder.isEnabled)
+            .flatMap { detail in
+                detail.snippets.filter(\.isEnabled).map { snippet in
+                    let item = SearchResultItem(snippet: SnippetSearchResult(folderTitle: detail.folder.title, snippet: snippet))
+                    return (item: item, texts: [snippet.title, snippet.content])
+                }
+            }
+
+        // `sorted` is not stable, so the candidate index breaks ties.
+        return (histories + snippets)
+            .enumerated()
+            .compactMap { index, candidate -> (rank: Rank, item: SearchResultItem)? in
+                let score = candidate.texts.compactMap { FuzzyMatch.match(trimmedQuery, in: $0)?.score }.max()
+                return score.map { (Rank(score: $0, index: index), candidate.item) }
+            }
+            .sorted { $0.rank < $1.rank }
+            .prefix(limit)
+            .map(\.item)
+    }
+
+    private struct Rank: Comparable {
+        let score: Int
+        let index: Int
+
+        static func < (lhs: Self, rhs: Self) -> Bool {
+            lhs.score != rhs.score ? lhs.score > rhs.score : lhs.index < rhs.index
+        }
     }
 }
 

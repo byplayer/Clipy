@@ -42,7 +42,7 @@ struct SearchServiceTests {
     }
 
     @Test
-    func queryReturnsHistoryThenSnippets() throws {
+    func equalScoresKeepMenuOrder() throws {
         setReordersClipsAfterPasting(true)
         saveHistory("apple pie", updateAt: 1)
         saveHistory("banana", updateAt: 2)
@@ -51,8 +51,9 @@ struct SearchServiceTests {
 
         let results = service.search("apple")
 
+        // Each "apple" starts a word, so the scores are equal and the menu order is kept, history first.
         #expect(results.map(\.title) == ["green apple", "apple pie", "Apple"])
-        let snippet = try #require(results.last)
+        let snippet = try #require(results.first { $0.title == "Apple" })
         #expect(snippet.detail == "Fruits")
         #expect(snippet.content == "Apple\nRed fruit")
         #expect(snippet.symbolName == "text.quote")
@@ -69,6 +70,16 @@ struct SearchServiceTests {
         saveHistory("red cherry", updateAt: 3)
 
         #expect(service.search("apple red").map(\.title) == ["red apple"])
+    }
+
+    @Test
+    func queryMatchesCharactersInOrder() {
+        saveHistory("hello world", updateAt: 1)
+        saveHistory("world hello", updateAt: 2)
+        insertSnippets(folder: "Folder", snippets: [("Greeting", "Hi wide road")])
+
+        // "world hello" has no "w" after the "h". The snippet content has a shorter gap, so it ranks first.
+        #expect(service.search("hw").map(\.title) == ["Greeting", "hello world"])
     }
 
     @Test
