@@ -26,7 +26,7 @@ Add **Export History…** and **Import History…** buttons to a new **History b
     <history createdAt="1765340000" updateAt="1765343600"><content>…</content></history>
   </histories>
   ```
-- **Import** reads the same format. It also reads files without dates, such as files exported by the byplayer/Clipy fork (2.x), which use plain `<history><content>` elements.
+- **Import** reads the same format. It also reads files without dates, which use plain `<history><content>` elements.
   - Skips histories whose content already exists, and blank text.
   - Uses the timestamp that matches the current sort order: updated time when "Reorder clips after pasting" is on, created time when it is off. Files without dates are placed below the existing history, in file order.
   - Then deletes histories over the history limit, starting from the oldest, in the same way as normal copying.
@@ -53,7 +53,7 @@ The exported file contains clipboard contents in plain text. It is written only 
 
 `PasteboardHistoryTransferTests` (Swift Testing, 11 tests): parsing files without dates, a round trip with dates, ignoring unknown elements, rejecting invalid documents, export order, import timestamps for both sort orders, skipping existing and blank content, deleting histories over the limit, pasting an imported history, and checking that one import notifies observers only once.
 
-Tested on macOS 27 with Xcode 27.2: all tests in the `Clipy` test plan pass, and SwiftLint reports no new violations. I also imported 998 histories exported from the byplayer/Clipy fork (2.x) on a real Mac.
+Tested on macOS 27 with Xcode 27.2: all tests in the `Clipy` test plan pass, and SwiftLint reports no new violations. I also imported 998 histories with a build of this branch on a real Mac.
 
 ### Screenshots
 
