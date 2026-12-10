@@ -50,6 +50,9 @@ extension DependencyValues {
     }
 
     private enum FirebaseKey: DependencyKey {
+        #if CLIPY_FORK
+        static let liveValue = Firebase.forkDisabled
+        #else
         static let liveValue: Firebase = .init(
             configure: {
                 @Dependency(\.defaultAppStorage) var appStorage
@@ -73,6 +76,7 @@ extension DependencyValues {
                 Analytics.logEvent(event.name, parameters: event.parameters)
             }
         )
+        #endif
 
         static var previewValue: Firebase = Firebase(
             configure: {},
@@ -84,3 +88,13 @@ extension DependencyValues {
         )
     }
 }
+
+#if CLIPY_FORK
+extension Firebase {
+    /// Fork builds never send crash reports or usage logs, even if `GoogleService-Info.plist` is bundled.
+    static let forkDisabled = Firebase(
+        configure: {},
+        logEvent: { _ in }
+    )
+}
+#endif

@@ -122,7 +122,7 @@
 | Sparkle の自動更新 | **無効化** | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替える（4.3） |
 | バージョン体系 | **本家の番号 + fork の番号**（例: `1.4.1+fork.1`） | 本家のバージョン行は触らず、fork の番号は xcconfig で持つ（4.4） |
 | CHANGELOG | 本家とは別に **fork 専用の CHANGELOG** を持つ | `CHANGELOG.fork.md`（4.5） |
-| Firebase | **無効化** | `GoogleService-Info.plist` を置かない（4.6） |
+| Firebase（クラッシュレポートと利用ログ） | **無効化** | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替え、設定の「診断」を隠す（4.6） |
 
 ### 4.1 共通方針: 本家ファイルへの変更を最小にする
 
@@ -181,8 +181,9 @@
 ### 4.6 Firebase の無効化
 
 - 本家の `Firebase.configure()` は、`GoogleService-Info.plist` がなければ何もしない（`Clipy/GoogleService/` に置く想定で、`.gitignore` 済み）。Crashlytics のアップロードも、ビルドスクリプト内でこのファイルがなければスキップされる
-- **このファイルを置かないだけで無効になる**（本家ファイルの変更なし）
-- より確実にしたい場合は、Sparkle と同じ方式で `Firebase.swift` の `liveValue` をガードする（`static let` なのでフックが少し大きくなる）
+- それに加えて、**クラッシュレポートと利用ログを確実に送らないよう、Sparkle と同じ方式で無効化する**（2026-12-10 に追加）
+  - `Firebase.swift` の `liveValue` を `#if CLIPY_FORK` で `forkDisabled`（何もしない実装）に差し替える。`GoogleService-Info.plist` が紛れ込んでも送信しない
+  - 設定の一般タブにある「診断」（クラッシュレポートと利用ログの送信スイッチ）は、効果がないので fork では表示しない
 
 ### 4.7 本家ファイルへのフック一覧
 
@@ -194,8 +195,10 @@
 | `Clipy/Sources/Dependencies/Sparkle.swift` | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled` | 自動更新を無効化する |
 | `Clipy/Supporting Files/Info.plist` | 末尾に `ClipyForkVersion` キー | fork のバージョンを持たせる |
 | `Clipy/Sources/Extensions/BundleExtensions.swift` | `appVersion` を `#if CLIPY_FORK` で切り替え + 末尾に `forkAppVersion` | バージョンを表示する |
+| `Clipy/Sources/Dependencies/Firebase.swift` | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled` | クラッシュレポートと利用ログの送信を無効化する |
+| `Clipy/Sources/Settings/GeneralSettingsView.swift` | 「診断」セクションを `#if !CLIPY_FORK` で囲む、直前のセクションの `bottomDivider` を `Self.showsDiagnostics` に + 末尾に `showsDiagnostics` | 効果のない送信スイッチを隠す |
 
-（任意で追加するもの: `SettingsPane.swift` でアップデートペインを隠す、`Firebase.swift` の `liveValue` をガードする）
+（任意で追加するもの: `SettingsPane.swift` でアップデートペインを隠す）
 
 ## 5. ブランチ構成
 
@@ -277,7 +280,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    2. Sparkle を無効化（4.3）
    3. fork のバージョンを追加（4.4）
    4. `CHANGELOG.fork.md` を作成（4.5）
-   5. Firebase は `GoogleService-Info.plist` を置かないことで無効（4.6）
+   5. Firebase（クラッシュレポートと利用ログ）を `CLIPY_FORK` で無効化し、設定の「診断」を隠す（4.6）
    6. `install.sh` を移植
    7. 未実施: GitHub の Actions 設定で `CI` と `Release` を無効化する。`fork-ci.yml` を作るか検討する
    8. 未実施: `install.sh` でインストールし、アップデートペインの表示（`v1.4.1+fork.1`、「今すぐ確認」が無効）を実機で確認する

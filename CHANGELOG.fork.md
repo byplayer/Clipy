@@ -23,7 +23,7 @@ Each entry records the upstream commit it is based on.
 - Disable Sparkle updates (`CLIPY_FORK`), so the upstream appcast cannot replace fork builds.
 - Show the version as `<upstream>+fork.<n>` (`ClipyForkVersion` in Info.plist, set by `CLIPY_FORK_VERSION`).
 - Add `install.sh` to build a Release app locally and install it to `/Applications`.
-- Firebase stays inactive because `GoogleService-Info.plist` is not bundled.
+- Disable crash reports and usage logs (Firebase Crashlytics and Analytics) with `CLIPY_FORK`, even if `GoogleService-Info.plist` is bundled, and hide the Diagnostics setting in General settings.
 
 ---
 
