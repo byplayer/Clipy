@@ -20,6 +20,7 @@ Each entry records the upstream commit it is based on.
 ### Fork Customizations
 
 - Build with ad-hoc signing via `Configurations/Fork.xcconfig` (included from `Clipy.xcconfig` with `#include?`).
+- Optionally sign with your own certificate through `Configurations/Fork.local.xcconfig`, which is not committed (see `Fork.local.xcconfig.example`). macOS then keeps the Accessibility permission across rebuilds.
 - Disable Sparkle updates (`CLIPY_FORK`), so the upstream appcast cannot replace fork builds.
 - Show the version as `<upstream>+fork.<n>` (`ClipyForkVersion` in Info.plist, set by `CLIPY_FORK_VERSION`).
 - Add `install.sh` to build a Release app locally and install it to `/Applications`.

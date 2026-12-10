@@ -149,7 +149,10 @@
   - 手順: GitHub のリポジトリの Actions → 対象のワークフロー → 「Disable workflow」
 - 本家の `CI` はそのまま残す（2026-12-10 決定）。`runs-on: xcode-27` は本家専用のランナーで、push の対象も `develop` / `master` だけなので、fork の `main` では動かない。fork 用の CI（`fork-ci.yml`）も作らず、テストは `install.sh` で手元で回す
 - 本家の `Release` はタグの push で動き、本家の secrets が必要なので fork では不要。2026-12-10 に `gh workflow disable` で無効にした
-- ad-hoc 署名だと、ビルドのたびにアクセシビリティ権限を求められることがある。気になる場合は、`Fork.xcconfig` で自分の Apple Development 証明書を指定する（無料の Apple ID でも作れる）
+- ad-hoc 署名だと、macOS はアプリをビルドの中身のハッシュ（cdhash）で見分けるので、ビルドし直すたびにアクセシビリティの許可が外れる。設定画面のスイッチを ON にしても古いビルドの項目なので効かず、項目を削除して追加し直す必要がある
+  - 対策として、git 管理外の `Configurations/Fork.local.xcconfig` に自分の証明書を指定できるようにした（2026-12-10）。`Fork.xcconfig` の末尾で `#include?` しているので、ファイルがなければ ad-hoc のまま
+  - 書き方は `Configurations/Fork.local.xcconfig.example` を参照。Apple Development 証明書（無料の Apple ID でも作れる）と、証明書の OU にあるチーム ID を書く
+  - 証明書で署名すると、macOS は証明書とアプリの ID で見分けるので、ビルドし直しても許可が引き継がれる
 
 ### 4.3 Sparkle の無効化
 
@@ -193,6 +196,7 @@
 | ファイル | 変更内容 | 目的 |
 |---|---|---|
 | `Configurations/Clipy.xcconfig` | 末尾に `#include? "Configurations/Fork.xcconfig"` | fork の設定を読み込む |
+| `.gitignore` | 末尾に `Configurations/Fork.local.xcconfig` | 手元だけの署名設定をコミットしない |
 | `Clipy/Sources/Dependencies/Sparkle.swift` | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled` | 自動更新を無効化する |
 | `Clipy/Supporting Files/Info.plist` | 末尾に `ClipyForkVersion` キー | fork のバージョンを持たせる |
 | `Clipy/Sources/Extensions/BundleExtensions.swift` | `appVersion` を `#if CLIPY_FORK` で切り替え + 末尾に `forkAppVersion` | バージョンを表示する |
