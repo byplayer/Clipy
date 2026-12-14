@@ -108,7 +108,7 @@ extension SearchResultItem {
             title: history.title.singleLineSearchTitle ?? history.menuTitle,
             detail: nil,
             content: history.title,
-            symbolName: history.primaryAvailableType?.symbolName ?? "text.alignleft"
+            symbolName: history.primaryAvailableType?.symbol.rawValue ?? Symbol.textAlignLeft.rawValue
         )
     }
 

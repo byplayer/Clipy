@@ -164,6 +164,8 @@ private extension SearchServiceTests {
 
     @discardableResult
     func insertSnippets(folder: String, snippets: [(title: String, content: String)]) -> [SnippetFolderDetail] {
-        snippetRepository.insertFolders([(title: folder, snippets: snippets)]) ?? []
+        snippetRepository.insertFolders([
+            .init(title: folder, snippets: snippets.map { .init(title: $0.title, content: $0.content) })
+        ]) ?? []
     }
 }
