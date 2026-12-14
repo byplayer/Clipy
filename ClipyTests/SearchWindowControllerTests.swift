@@ -314,7 +314,7 @@ private extension SearchWindowControllerTests {
     }
 
     func insertSnippet(title: String, content: String) -> Snippet? {
-        snippetRepository.insertFolders([(title: "Folder", snippets: [(title: title, content: content)])])?
+        snippetRepository.insertFolders([.init(title: "Folder", snippets: [.init(title: title, content: content)])])?
             .first?.snippets.first
     }
 
