@@ -4655,6 +4655,12 @@
             "value" : "پنجرهٔ جستجو:"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozor za pretraživanje:"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4671,6 +4677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Janela de busca:"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama Penceresi:"
           }
         },
         "uk" : {
