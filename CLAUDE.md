@@ -23,7 +23,6 @@
 - `feature/*` に fork 専用の変更を入れない。`fork/customizations` にも依存させない
 - 修正は、その変更を持つブランチにコミットしてから `main` にマージする。`main` だけに修正を残さない
 - `origin/legacy-main` は旧 fork の保存用。更新しない
-- `origin` にあるそのほかの古いブランチ（2017〜2020 年）は fork 時に本家から引き継いだもの。同期しない
 
 ## 本家の更新を取り込む手順
 
@@ -31,20 +30,22 @@ rebase ではなく merge で取り込む。
 
 1. `git fetch --all --prune`
 2. `fork/customizations` と各 `feature/*` に、それぞれの worktree で `clipy/develop` をマージする
-3. `main` に `fork/customizations`、各 `feature/*` の順でマージする。`clipy/develop` は `main` に直接マージしない
-4. `main` に余分な差分がないか確認する。feature が 1 本なら、次のコマンドの出力が空になる
+3. 本家のバージョンが上がっていたら、`fork/customizations` で `CLIPY_FORK_VERSION` を `fork.1` に戻し、`CHANGELOG.fork.md` を更新する
+4. `main` に `fork/customizations`、各 `feature/*` の順でマージする。`clipy/develop` は `main` に直接マージしない
+5. `main` に余分な差分がないか確認する。feature が 1 本なら、次のコマンドの出力が空になる
 
    ```bash
    git diff --stat "$(git merge-tree --write-tree fork/customizations feature/search-window)" main
    ```
 
-5. `main` で `./install.sh` を実行する（lint、テスト、Release ビルド、インストール）
-6. 成功したら `main` と取り込み先のブランチを `origin` に push し、`build/`（数 GB）を削除する
+6. `main` で `./install.sh` を実行する（lint、テスト、Release ビルド、インストール）
+7. 成功したら `main` と取り込み先のブランチを `origin` に push し、`build/`（数 GB）を削除する
 
 コンフリクトの注意点:
 
+- `fork/customizations` のコンフリクトは、`doc/upstream-sync-plan.md` 4.7 のフック一覧を見ながら入れ直す
 - `project.pbxproj` は隣り合う行の追加がぶつかるだけのことが多い。その場合は両方残す
-- コンフリクトが出なくても、同じコードが二重に入ることがある。手順 4 で見つける
+- コンフリクトが出なくても、同じコードが二重に入ることがある。手順 5 で見つける
 
 ## 本家にマージされたブランチの片付け
 

@@ -6,15 +6,16 @@ Upstream changes are listed in [Clipy/Clipy releases](https://github.com/Clipy/C
 Versions use `<upstream version>+fork.<n>`. The fork number restarts at 1 when the upstream version changes.
 Each entry records the upstream commit it is based on.
 
-## [Unreleased] - 1.4.1+fork.1
+## [2.0.0+fork.1] - 2026-12-27
 
 ### Based on
 
-- Clipy/Clipy `develop` @ `c4b13a7` (1.4.1 + unreleased changes, 2026-12-09)
+- Clipy/Clipy `develop` @ `19ec623` (2.0.0, 2026-12-27)
 
 ### Changed
 
 - Rebuilt the fork on top of upstream `develop`. The previous Realm-based 2.x fork is kept as the `legacy-main` branch and the `legacy-main-2026-12-10` tag.
+- Clipboard history export and import now come from upstream ([#825](https://github.com/Clipy/Clipy/pull/825)) instead of a fork branch.
 - Old fork data is not migrated automatically. Export clipboard history and snippets from the 2.x fork and import them into this version.
 
 ### Fork Customizations
