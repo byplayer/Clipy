@@ -2,6 +2,7 @@
 
 - 作成日: 2026-12-10
 - 対象: byplayer/Clipy（fork）を Clipy/Clipy（本家）`develop` に追従させる
+- 現在のブランチ方針と取り込み手順は、リポジトリ直下の `CLAUDE.md` を正とする。このドキュメントは設計の経緯を残すもの
 
 ## 進捗
 
@@ -9,11 +10,11 @@
 |---|---|
 | 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10） |
 | 2. `fork/customizations` | ✅ 完了（2026-12-10）。Release ワークフローは無効化済み、CI はそのまま |
-| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認 |
+| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認。本家にマージされたためブランチは削除済み（2026-12-27） |
 | 4. `feature/search-window` | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施 |
 | 5. `main` の作り直し | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1） |
 | 6. 旧データの移行（export/import で行う） | ✅ 完了（2026-12-10）。旧データは `~/clipy-legacy-backup-20261210/` に退避 |
-| 7. 本家への PR | 進行中。export/import は [#825](https://github.com/Clipy/Clipy/pull/825) で提出（2026-12-10）。検索ウィンドウは様子を見てから提案する（下書きは `doc/pr-drafts/`） |
+| 7. 本家への PR | 進行中。export/import は [#825](https://github.com/Clipy/Clipy/pull/825) で提出し（2026-12-10）、マージ済み。検索ウィンドウは様子を見てから提案する（下書きは `doc/pr-drafts/`） |
 
 ## 1. 背景と方針
 
@@ -92,7 +93,7 @@
 
 - 一般設定のボタンから、履歴を XML（AEXML）で書き出し・読み込みする（本家 PR #200 を移植したもの）
 - スニペットのインポート後にも「インポート完了」アラートを表示する
-- 本家の状況: スニペットの export/import のみ
+- 本家の状況: #825 で取り込み済み（調査時点ではスニペットの export/import のみ）
 - 旧 fork の関連コミット: c62f9ac, 54bdce6
 - **旧 fork の XML 形式との互換は必須**: 旧データの移行は export/import で行う（7 章）。新しい import は、旧 fork（2.x）が書き出した XML をそのまま読めること。旧 fork の export 出力をテスト用のフィクスチャとして保存し、テストで確認する
 
@@ -210,19 +211,19 @@
 **ユーザーから見て 1 つの機能になる単位でブランチを作り、それぞれ単独で本家に PR を送れるようにする。** fork 専用のカスタマイズは、それらとは別のブランチに分ける。
 
 ```text
-clipy/develop ─┬─ feature/history-export-import … 機能 6（単独で PR できる）
-               ├─ feature/search-window         … 機能 1〜5（検索ウィンドウ一式。1 本の PR）
-               └─ fork/customizations           … fork 専用（4 章の内容 + install.sh）。PR しない
+clipy/develop ─┬─ feature/search-window … 機能 1〜5（検索ウィンドウ一式。1 本の PR）
+               └─ fork/customizations   … fork 専用（4 章の内容 + install.sh）。PR しない
 
 main = clipy/develop + 上のすべてのブランチを merge した統合ブランチ（普段使うビルドはここから作る）
 ```
 
 | ブランチ | ベース | 中身 | PR |
 |---|---|---|---|
-| `feature/history-export-import` | `clipy/develop` | クリップボード履歴の export/import（旧 fork の XML 形式も読める） | 本家に PR |
 | `feature/search-window` | `clipy/develop` | 検索ウィンドウ一式: 専用ホットキーと設定、インクリメンタルサーチ、fzf 方式のあいまい一致、プレビュー、キーボードとマウス操作、貼り付け時の並べ替え、結果からの履歴削除 | 本家に PR（1 本） |
 | `fork/customizations` | `clipy/develop` | 4 章の内容、`install.sh`、このドキュメント | PR しない |
 | `main` | — | 上のすべてを merge した統合ブランチ | — |
+
+機能 6 の `feature/history-export-import` は、本家に #825 としてマージされたので削除した（2026-12-27）。
 
 - 検索ウィンドウは、ユーザー体験としては 1 つの機能なので **1 ブランチ・1 PR** にする
   - 規模の見込みは 2,000 行前後（テスト込み）。本家の #796（+1,795）や #785（+1,387）と同程度なので、大きすぎることはない
@@ -246,17 +247,12 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
   - コミットメッセージは本家の形式（英語、`Add ...` / `Fix ...`）に合わせる。gitmoji は使わない
   - 本家がサポートしている全言語の文言を用意する（翻訳できない言語は英語のままでよいか、本家の方針を確認する）
 - fzf のアルゴリズムを移植した部分は MIT ライセンスなので、`LICENSE_FZF` を同梱し、該当ファイルの冒頭にも出典を明記する
-- `main` へは **merge** で取り込む（feature ブランチを rebase しても `main` の履歴を壊さないため）
+- `main` へは **merge** で取り込む
 - 各ブランチは、単独でビルド・テスト・SwiftLint が通る状態を保つ
 
 ### 5.2 本家の更新を取り込む手順
 
-1. `git fetch clipy`
-2. 各ブランチを新しい `clipy/develop` に rebase する（PR 中のブランチは本家の指示に合わせる）
-   - `fork/customizations` のコンフリクトは、4.7 のフック一覧を見ながら入れ直す
-   - 本家のバージョンが上がっていたら、`CLIPY_FORK_VERSION` を `fork.1` に戻し、`CHANGELOG.fork.md` にエントリを追加する
-3. `main` で `git merge clipy/develop` をしてから、各ブランチを再度マージする
-4. 本家に PR がマージされたら、そのブランチは `main` から外す（本家のコードとして入ってくる）
+`CLAUDE.md` の「本家の更新を取り込む手順」に従う。当初は各ブランチを rebase する計画だったが、merge で取り込む運用に変えた。
 
 ### 5.3 検索 UI の実装方式: 独立した検索ウィンドウ（決定）
 
@@ -308,7 +304,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    3. 新しい `main` のビルドを起動し、空の状態から履歴とスニペットを import する
    - 実施時に、約 1,000 件の import でアプリが固まる問題が見つかった。1 件ずつ保存していたため、変更通知のたびにメニューを作り直していた。1 回の書き込みでまとめて保存するように直した（`feature/history-export-import`）
 7. **本家への PR**（いずれも本家の `develop` 向け。互いに独立しているので順番は自由）
-   1. `feature/history-export-import`
+   1. ✅ `feature/history-export-import`（#825 でマージ済み）
    2. `feature/search-window`
 
 ### 6.1 ローカルのディレクトリ構成
@@ -319,7 +315,6 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 ~/projects/private/mine/clipy/
 ├── clipy-main/            [main]（.git 本体）
 ├── clipy-upstream/        [fork/customizations]
-├── clipy-export-import/   [feature/history-export-import]
 └── clipy-search-window/   [feature/search-window]
 ```
 
