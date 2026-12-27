@@ -190,6 +190,15 @@ private struct PreferredLanguagePicker: View {
     }
 }
 
+// Fork builds never send crash reports or usage logs, so the diagnostics setting is hidden.
+private extension GeneralSettingsView {
+    #if CLIPY_FORK
+    static let showsDiagnostics = false
+    #else
+    static let showsDiagnostics = true
+    #endif
+}
+
 private struct HistoryBackupButtons: View {
     @Dependency(\.pasteboardHistoryRepository)
     private var pasteboardHistoryRepository
@@ -254,13 +263,4 @@ private struct HistoryBackupButtons: View {
             NSSound.beep()
         }
     }
-}
-
-// Fork builds never send crash reports or usage logs, so the diagnostics setting is hidden.
-private extension GeneralSettingsView {
-    #if CLIPY_FORK
-    static let showsDiagnostics = false
-    #else
-    static let showsDiagnostics = true
-    #endif
 }
