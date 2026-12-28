@@ -284,7 +284,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 
 - なくなった機能: プレビュー、専用ホットキー、最大 100 件の表示、履歴とスニペットを混ぜた並び
 - 削除が使えるのは検索欄付きのメニューだけ。メニューバーのアイコンから開くメニューは `NSMenu` なので対象外
-- `feature/search-window` のブランチと worktree は、新しい検索で足りると分かるまで残す。その間は更新しない。消した後も、コミットは `main` の履歴に残る（最終コミットは `e99cc51`）
+- `feature/search-window` は、新しい検索で足りると分かるまでブランチだけを残す（worktree は 2026-12-28 に削除）。その間は更新しない。ブランチを消した後も、コミットは `main` の履歴に残る（最終コミットは `e99cc51`）
 
 ## 6. 作業ステップ
 
@@ -332,8 +332,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 ├── clipy-main/                [main]（.git 本体）
 ├── clipy-upstream/            [fork/customizations]
 ├── clipy-fuzzy-menu-search/   [feature/fuzzy-menu-search]
-├── clipy-history-removal/     [feature/history-removal]
-└── clipy-search-window/       [feature/search-window]（保管用）
+└── clipy-history-removal/     [feature/history-removal]
 ```
 
 - worktree を追加するときは `git -C clipy-main worktree add ../clipy-<name> <branch>` とする
