@@ -17,6 +17,7 @@ extension AlternativeMenu {
     @MainActor
     init(
         nativeItems: [NSMenuItem],
+        deleteAction: @escaping @MainActor (NSMenuItem) -> (@MainActor () -> Void)? = { _ in nil },
         perform: @escaping @MainActor @Sendable (NSMenuItem, NSEvent.ModifierFlags) -> Void
     ) {
         self.init(
@@ -32,7 +33,7 @@ extension AlternativeMenu {
                         return .sectionHeader(item.title, image: item.image, toolTip: item.toolTip)
                     }
                     if let submenu = item.submenu {
-                        let menu = AlternativeMenu(nativeItems: submenu.items, perform: perform)
+                        let menu = AlternativeMenu(nativeItems: submenu.items, deleteAction: deleteAction, perform: perform)
                         if let title = item.attributedTitle {
                             return .submenu(
                                 attributedTitle: title,
@@ -53,8 +54,9 @@ extension AlternativeMenu {
                     let action: @MainActor @Sendable (NSEvent.ModifierFlags) -> Void = { modifiers in
                         perform(item, modifiers)
                     }
+                    let menuItem: AlternativeMenuItem
                     if let title = item.attributedTitle {
-                        return .action(
+                        menuItem = .action(
                             attributedTitle: title,
                             isEnabled: item.isEnabled && item.action != nil,
                             keyEquivalent: item.keyEquivalent,
@@ -63,16 +65,18 @@ extension AlternativeMenu {
                             toolTip: item.toolTip,
                             perform: action
                         )
+                    } else {
+                        menuItem = .action(
+                            item.title,
+                            isEnabled: item.isEnabled && item.action != nil,
+                            keyEquivalent: item.keyEquivalent,
+                            keyEquivalentModifierMask: item.keyEquivalentModifierMask,
+                            image: item.image,
+                            toolTip: item.toolTip,
+                            perform: action
+                        )
                     }
-                    return .action(
-                        item.title,
-                        isEnabled: item.isEnabled && item.action != nil,
-                        keyEquivalent: item.keyEquivalent,
-                        keyEquivalentModifierMask: item.keyEquivalentModifierMask,
-                        image: item.image,
-                        toolTip: item.toolTip,
-                        perform: action
-                    )
+                    return deleteAction(item).map { menuItem.onDelete(perform: $0) } ?? menuItem
                 }
         )
     }

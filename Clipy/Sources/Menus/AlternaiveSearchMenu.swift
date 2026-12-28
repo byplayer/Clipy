@@ -25,6 +25,10 @@ final class AlternaiveSearchMenu {
     private var searchTask: Task<Void, Never>?
     private var query = ""
     private var highlightsFirstSearchResult = false
+    private var reloadInitialItems: @MainActor () -> [NSMenuItem] = { [] }
+    /// The highlighted item when editing the query last changed the results.
+    /// `nil` once the user moves through the items, or before the query is edited.
+    private var pathAfterEditing: [Int]??
     private lazy var session = makeSession()
 
     @Dependency(\.continuousClock) private var clock
@@ -47,19 +51,22 @@ final class AlternaiveSearchMenu {
 
     func present(
         at point: NSPoint = NSEvent.mouseLocation,
-        initialItems: [AlternativeMenuItem]
+        initialItems: [NSMenuItem],
+        reloadInitialItems: @escaping @MainActor () -> [NSMenuItem]
     ) {
         cancelSearch()
         seatchState.text = ""
         seatchState.isSearching = false
         query = ""
         highlightsFirstSearchResult = false
-        self.initialItems = initialItems
+        pathAfterEditing = nil
+        self.reloadInitialItems = reloadInitialItems
+        self.initialItems = makeItems(from: initialItems)
         session.present(
             at: point,
             anchorsToFirstItem: true,
             highlightsFirstItem: highlightsFirstItemOnPopUp,
-            menu: AlternativeMenu(items: initialItems)
+            menu: AlternativeMenu(items: self.initialItems)
         )
         guard session.isVisible else { return }
         seatchState.focusRequest = UUID()
@@ -74,14 +81,16 @@ final class AlternaiveSearchMenu {
         let newQuery = seatchState.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query != newQuery else { return }
         query = newQuery
+        pathAfterEditing = .some(session.highlightedPath)
         search()
     }
 
-    private func search() {
+    /// - Parameter path: The position to highlight in the results after deleting an item.
+    private func search(highlightingNearest path: [Int]? = nil) {
         cancelSearch()
         if query.isEmpty {
             seatchState.isSearching = false
-            updateItems(initialItems)
+            updateItems(initialItems, highlightingNearest: path)
             return
         }
         let needsLoadingDelay = !seatchState.isSearching
@@ -109,17 +118,60 @@ final class AlternaiveSearchMenu {
                 )
                 group.cancelAll()
                 guard !Task.isCancelled, let self, session.isVisible else { return }
-                let items = builder.makeSearchItems(histories: histories, snippets: snippets, limit: limit)
-                updateItems(items)
+                let items = builder.makeSearchItems(
+                    histories: histories,
+                    snippets: snippets,
+                    limit: limit,
+                    onDeleteHistory: { [weak self] in self?.deleteHistory($0) }
+                )
+                updateItems(items, highlightingNearest: path)
                 seatchState.isSearching = false
                 searchTask = nil
             }
         }
     }
 
-    private func updateItems(_ items: [AlternativeMenuItem]) {
+    private func makeItems(from items: [NSMenuItem]) -> [AlternativeMenuItem] {
+        builder.makeItems(from: items) { [weak self] in self?.deleteHistory($0) }
+    }
+
+    private func updateItems(_ items: [AlternativeMenuItem], highlightingNearest path: [Int]? = nil) {
+        if let path {
+            session.updateItems(items, highlightingNearest: path)
+            return
+        }
         highlightsFirstSearchResult = highlightsFirstItemOnPopUp || session.hasHighlightedItem || highlightsFirstSearchResult
         session.updateItems(items, highlightsFirstItem: highlightsFirstSearchResult)
+        if pathAfterEditing != nil { pathAfterEditing = .some(session.highlightedPath) }
+    }
+
+    /// Deletes a history while keeping the menu open, and highlights the item that takes its place.
+    private func deleteHistory(_ id: PasteboardHistory.ID) {
+        let path = session.highlightedPath
+        pasteboardHistoryRepository.deleteHistory(id: id)
+        initialItems = makeItems(from: reloadInitialItems())
+        search(highlightingNearest: path)
+    }
+
+    /// The search field keeps the focus, so the delete keys edit the query while there is text to delete.
+    ///
+    /// Delete also stays in the field after the query is cleared, until the user moves to an item.
+    /// Pressing it once too often must not delete a history that search highlighted automatically.
+    private func shouldHandleMenuKey(_ event: NSEvent) -> Bool {
+        switch event.specialKey {
+        case .delete, .backspace:
+            guard seatchState.text.isEmpty else { return false }
+            if let path = pathAfterEditing { return path != session.highlightedPath }
+            return true
+        case .deleteForward:
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return true }
+            return editor.selectedRange() == NSRange(location: editor.string.utf16.count, length: 0)
+        case .upArrow, .downArrow:
+            pathAfterEditing = nil
+            return true
+        default:
+            return true
+        }
     }
 
     private func cancelSearch() {
@@ -136,9 +188,10 @@ final class AlternaiveSearchMenu {
             headerHeight: topPadding + fieldHeight + bottomPadding,
             minimumSymbolColumnWidth: builder.minimumSymbolColumnWidth,
             passesScrollWheelToHeader: false,
-            shouldHandleMenuKey: { [weak self] _ in
-                self?.refreshResults()
-                return true
+            shouldHandleMenuKey: { [weak self] event in
+                guard let self else { return true }
+                refreshResults()
+                return shouldHandleMenuKey(event)
             },
             onDismiss: { [weak self] in
                 self?.cancelSearch()

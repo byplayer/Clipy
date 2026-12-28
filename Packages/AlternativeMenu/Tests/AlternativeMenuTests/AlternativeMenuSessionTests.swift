@@ -2572,6 +2572,87 @@ extension AlternativeMenuSessionTests {
         }
     }
 
+    @Test(arguments: [false, true])
+    func deleteKeysRunTheHighlightedItemsDeleteAction(forward: Bool) throws {
+        let key: NSEvent.SpecialKey = forward ? .deleteForward : .delete
+        let code: UInt16 = forward ? 117 : 51
+        var deleted: [String] = []
+        let (session, root) = try presentMenu([
+            .action("A") { _ in Issue.record("Deleting should not activate the item") }.onDelete { deleted.append("A") },
+            .action("B") { _ in }.onDelete { deleted.append("B") }
+        ])
+        defer { session.dismiss() }
+        try sendKey(key, code: code, to: root)
+        #expect(deleted.isEmpty)
+        root.selectRow(1)
+        try sendKey(key, code: code, to: root)
+        try sendKey(key, code: code, isARepeat: true, to: root)
+        try sendKey(key, code: code, modifiers: .command, to: root)
+        #expect(deleted == ["B"])
+        #expect(session.isVisible)
+    }
+
+    @Test(arguments: [false, true])
+    func focusedHeaderReceivesDeleteUnlessTheMenuHandlesIt(handlesKey: Bool) throws {
+        let editor = NSTextView()
+        var deletions = 0
+        let (session, root) = try presentWithFocusedHeader(
+            editor, highlightsFirstItem: false, shouldHandleMenuKey: { _ in handlesKey }
+        )
+        defer { session.dismiss() }
+        session.updateItems([.action("Item") { _ in }.onDelete { deletions += 1 }], highlightsFirstItem: true)
+        editor.string = "AB"
+        editor.setSelectedRange(NSRange(location: 2, length: 0))
+        try sendKey(.delete, code: 51, to: root)
+        #expect(editor.string == (handlesKey ? "AB" : "A"))
+        #expect(deletions == (handlesKey ? 1 : 0))
+    }
+
+    @Test
+    func updatingNearAPathReopensTheSubmenu() throws {
+        func items(_ titles: [String]) -> [AlternativeMenuItem] {
+            [
+                .sectionHeader("Header"),
+                .submenu("Folder", menu: .init(items: titles.map { .action($0) { _ in } })),
+                .action("Last") { _ in }
+            ]
+        }
+        let (session, root) = try presentMenu(items(["A", "B", "C"]), highlightsFirstItem: true)
+        defer { session.dismiss() }
+        #expect(session.highlightedPath == [1])
+        try sendSubmenuArrow(opening: true, to: root)
+        try sendVerticalArrow(down: true, to: root)
+        #expect(session.highlightedPath == [1, 1])
+
+        session.updateItems(items(["A", "C"]), highlightingNearest: [1, 1])
+        #expect(session.highlightedPath == [1, 1])
+        #expect(visibleSubmenu(of: root)?.items.map(\.title) == ["A", "C"])
+
+        session.updateItems(items(["A"]), highlightingNearest: [1, 1])
+        #expect(session.highlightedPath == [1, 0])
+        #expect(root.selection == 1)
+    }
+
+    @Test
+    func updatingNearAMissingRowHighlightsTheClosestEnabledItem() throws {
+        let (session, _) = try presentMenu([.action("A") { _ in }])
+        defer { session.dismiss() }
+        let items: [AlternativeMenuItem] = [
+            .sectionHeader("Header"), .action("A") { _ in }, .separator, .action("B") { _ in }
+        ]
+        session.updateItems(items, highlightingNearest: [2])
+        #expect(session.highlightedPath == [1])
+        session.updateItems(items, highlightingNearest: [0])
+        #expect(session.highlightedPath == [1])
+        session.updateItems(items, highlightingNearest: [9])
+        #expect(session.highlightedPath == [3])
+        // The folder is gone, so its former child position is not applied to another item.
+        session.updateItems(items, highlightingNearest: [1, 4])
+        #expect(session.highlightedPath == [1])
+        session.updateItems([.sectionHeader("Empty")], highlightingNearest: [1])
+        #expect(session.highlightedPath == nil)
+    }
+
     private func presentWithFocusedHeader(
         _ editor: NSTextView,
         highlightsFirstItem: Bool,

@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C4D20E7A5B1F4C8E8A60F701 /* AlternaiveSearchMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D20E7A5B1F4C8E8A60F702 /* AlternaiveSearchMenuTests.swift */; };
 		2F274B5AE9E72F7EA4DAD5C0 /* PasteboardHistoryXMLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 150D135EE727C390B02FD93E /* PasteboardHistoryXMLTests.swift */; };
 		18BEECEE03EB48DA8046CE39 /* MenuSearchScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE6DE532F23946A186321038 /* MenuSearchScope.swift */; };
 		2F2ECE867DEF420EBCB65119 /* RecognizeTextRequestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370C5E73E45746E2A1481E2A /* RecognizeTextRequestTests.swift */; };
@@ -238,6 +239,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C4D20E7A5B1F4C8E8A60F702 /* AlternaiveSearchMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlternaiveSearchMenuTests.swift; sourceTree = "<group>"; };
 		150D135EE727C390B02FD93E /* PasteboardHistoryXMLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasteboardHistoryXMLTests.swift; sourceTree = "<group>"; };
 		06C40C3662B1685B37D32C9E /* UpdateSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateSettingsView.swift; sourceTree = "<group>"; };
 		0E590553BC464A14BD6E7C80 /* SnippetsEditorDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsEditorDetail.swift; sourceTree = "<group>"; };
@@ -1101,6 +1103,7 @@
 				C5700B4F2FC5C8C800C8F965 /* Repositories */,
 				C563FF10312000010000000B /* SnippetsEditor */,
 				FA08EDF71D1FED7D000D1D13 /* HotKeyServiceTests.swift */,
+				C4D20E7A5B1F4C8E8A60F702 /* AlternaiveSearchMenuTests.swift */,
 				FAC43DDC1B35D8B100C06102 /* Supporting Files */,
 			);
 			path = ClipyTests;
@@ -1455,6 +1458,7 @@
 				C5348FB130008FE4008DFEB3 /* WaitUntil.swift in Sources */,
 				C567A8A23026E9510070292B /* UserDefaultsCodableMigrationTests.swift in Sources */,
 				FA08EDF81D1FED7D000D1D13 /* HotKeyServiceTests.swift in Sources */,
+				C4D20E7A5B1F4C8E8A60F701 /* AlternaiveSearchMenuTests.swift in Sources */,
 				2F274B5AE9E72F7EA4DAD5C0 /* PasteboardHistoryXMLTests.swift in Sources */,
 				C5F1AD0430190005AA110004 /* TextRecognizerTests.swift in Sources */,
 				2F2ECE867DEF420EBCB65119 /* RecognizeTextRequestTests.swift in Sources */,
