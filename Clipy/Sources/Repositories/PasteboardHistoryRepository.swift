@@ -28,6 +28,7 @@ protocol PasteboardHistoryRepositoryProtocol {
         includesThumbnailAsset: Bool,
         limit: Int
     ) -> [PasteboardHistoryDetail]
+    func fetchThumbnailAssets(historyIDs: [PasteboardHistory.ID]) -> [PasteboardHistory.ID: PasteboardHistoryThumbnailAsset]
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory?
     func fetchHistoryID(contentHash: String) -> PasteboardHistory.ID?
     func fetchContent(id: PasteboardHistory.ID) -> PasteboardContent?
@@ -135,6 +136,17 @@ final class PasteboardHistoryRepository: PasteboardHistoryRepositoryProtocol {
                     .fetchAll(database)
             }
         } ?? []
+    }
+
+    func fetchThumbnailAssets(historyIDs: [PasteboardHistory.ID]) -> [PasteboardHistory.ID: PasteboardHistoryThumbnailAsset] {
+        let assets = withErrorReporting {
+            try database.read { database in
+                try PasteboardHistoryThumbnailAsset
+                    .where { $0.pasteboardHistoryID.in(historyIDs) }
+                    .fetchAll(database)
+            }
+        } ?? []
+        return Dictionary(uniqueKeysWithValues: assets.map { ($0.pasteboardHistoryID, $0) })
     }
 
     func fetchHistory(id: PasteboardHistory.ID) -> PasteboardHistory? {
