@@ -29,8 +29,6 @@ struct ShortcutSettingsView: View {
     private var editSnippetsKeyCombo
     @Shared(.clearHistoryKeyCombo)
     private var clearHistoryKeyCombo
-    @Shared(.searchWindowKeyCombo)
-    private var searchWindowKeyCombo
     @Shared(.settingsKeyCombo)
     private var settingsKeyCombo
 
@@ -52,17 +50,9 @@ struct ShortcutSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            SettingsSection(title: .Settings.snippets, verticalAlignment: .center) {
+            SettingsSection(title: .Settings.snippets, bottomDivider: true, verticalAlignment: .center) {
                 ShortcutRecorder(keyCombo: snippetKeyCombo) {
                     hotKeyService.change(with: .snippet, keyCombo: $0)
-                }
-                .frame(width: 240, height: 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            SettingsSection(title: .Settings.searchWindow, bottomDivider: true, verticalAlignment: .center) {
-                ShortcutRecorder(keyCombo: searchWindowKeyCombo) {
-                    hotKeyService.changeSearchWindowKeyCombo($0)
                 }
                 .frame(width: 240, height: 32)
                 .frame(maxWidth: .infinity, alignment: .leading)

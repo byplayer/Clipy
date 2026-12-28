@@ -64,6 +64,5 @@ enum AppStorageKeys: String {
     case snippetKeyCombo
     case editSnippetsKeyCombo
     case clearHistoryKeyCombo
-    case searchWindowKeyCombo
     case folderKeyCombos
 }
