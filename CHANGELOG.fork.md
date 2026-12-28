@@ -29,7 +29,7 @@ Each entry records the upstream commit it is based on.
 
 ### Changed
 
-- Rebuilt the fork on top of upstream `develop`. The previous Realm-based 2.x fork is kept as the `legacy-main` branch and the `legacy-main-2026-12-10` tag.
+- Rebuilt the fork on top of upstream `develop`. The previous Realm-based 2.x fork is kept as the `legacy-main-2026-12-10` tag.
 - Clipboard history export and import now come from upstream ([#825](https://github.com/Clipy/Clipy/pull/825)) instead of a fork branch.
 - Old fork data is not migrated automatically. Export clipboard history and snippets from the 2.x fork and import them into this version.
 
@@ -46,7 +46,7 @@ Each entry records the upstream commit it is based on.
 
 ## Legacy (2.x, Realm-based fork)
 
-The history below is from the previous fork, which is kept on the `legacy-main` branch.
+The history below is from the previous fork, which is kept as the `legacy-main-2026-12-10` tag.
 
 ### [2.4.1] - 2026-05-07
 

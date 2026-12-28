@@ -26,7 +26,7 @@
 - `feature/*` に fork 専用の変更を入れない。`fork/customizations` にも依存させない
 - 修正は、その変更を持つブランチにコミットしてから `main` にマージする。`main` だけに修正を残さない
 - worktree とブランチの名前に `-delete` を含めない。ビルド中の `lsregister` がセキュリティツールに誤検知され、プロセスを止められたことがある
-- `origin/legacy-main` は旧 fork の保存用。更新しない
+- 旧 fork はタグ `legacy-main-2026-12-10` として `origin` に保存している。消さない（`legacy-main` ブランチは 2026-12-28 に削除）
 
 ## 本家の更新を取り込む手順
 
