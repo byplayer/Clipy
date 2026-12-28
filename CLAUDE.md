@@ -18,10 +18,10 @@
 | `feature/fuzzy-menu-search` | `clipy-fuzzy-menu-search` | 本家のメニュー検索を fzf 方式のあいまい一致とスコア順にする                  |
 | `feature/history-removal`   | `clipy-history-removal`   | メニューで選択中の履歴を「修飾キー + Delete」で削除する                      |
 | `fork/customizations`       | `clipy-upstream`          | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
-| `feature/search-window`     | `clipy-search-window`     | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
+| `feature/search-window`     | なし（削除済み）          | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
 
 - `main` = `clipy/develop` + `fork/customizations` + 各 `feature/*`（保管用の `feature/search-window` を除く。以下の「各 `feature/*`」も同じ）
-- `feature/search-window` は 2026-12-28 に `main` から外した。新しいメニュー検索で足りると分かるまで残す。その間は更新せず、`clipy/develop` も取り込まない
+- `feature/search-window` は 2026-12-28 に `main` から外した。新しいメニュー検索で足りると分かるまで残す。その間は更新せず、`clipy/develop` も取り込まない。worktree は削除済みで、必要なら `git worktree add ../clipy-search-window feature/search-window` で作り直す
 - 新しい機能は `clipy/develop` から `feature/<name>` を作る。1 機能 = 1 ブランチ = 1 PR とする
 - `feature/*` に fork 専用の変更を入れない。`fork/customizations` にも依存させない
 - 修正は、その変更を持つブランチにコミットしてから `main` にマージする。`main` だけに修正を残さない
