@@ -77,17 +77,21 @@ final class MenuManager: NSObject {
 extension MenuManager {
     @MainActor
     func popUpMenu(_ type: MenuType) {
-        popUpMenu(preparedMenus[type], scope: .menu(type))
+        popUpMenu(preparedMenus[type], scope: .menu(type)) { [weak self] in
+            self?.updateMenus()
+            return self?.preparedMenus[type]
+        }
     }
 
     @MainActor
     func popUpSnippetFolder(_ folderDetail: SnippetFolderDetail) {
         let menu = nativeBuilder.makeSnippetFolderMenu(detail: folderDetail)
-        popUpMenu(menu, scope: .snippetFolder(folderDetail.folder.id))
+        popUpMenu(menu, scope: .snippetFolder(folderDetail.folder.id)) { menu }
     }
 
+    /// - Parameter reloadMenu: Rebuilds the menu after a history is deleted while the menu is open.
     @MainActor
-    private func popUpMenu(_ menu: NSMenu?, scope: MenuSearchScope) {
+    private func popUpMenu(_ menu: NSMenu?, scope: MenuSearchScope, reloadMenu: @escaping @MainActor () -> NSMenu?) {
         guard let menu else { return }
         guard showsSearchBar else {
             popUp(menu)
@@ -97,7 +101,7 @@ extension MenuManager {
             searchMenu?.dismiss()
             searchMenu = AlternaiveSearchMenu(scope: scope, builder: alternativeBuilder)
         }
-        searchMenu?.present(initialItems: alternativeBuilder.makeItems(from: menu.items))
+        searchMenu?.present(initialItems: menu.items) { reloadMenu()?.items ?? [] }
     }
 
     @MainActor

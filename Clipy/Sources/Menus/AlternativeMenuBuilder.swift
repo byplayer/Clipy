@@ -35,7 +35,8 @@ final class AlternativeMenuBuilder {
     func makeSearchItems(
         histories: [PasteboardHistoryDetail],
         snippets: [SnippetSearchResult],
-        limit: Int
+        limit: Int,
+        onDeleteHistory: @escaping @MainActor (PasteboardHistory.ID) -> Void
     ) -> [AlternativeMenuItem] {
         guard !histories.isEmpty || !snippets.isEmpty else {
             return [
@@ -67,15 +68,23 @@ final class AlternativeMenuBuilder {
         for (title, rows) in sections where !rows.isEmpty {
             if !items.isEmpty { items.append(.separator) }
             items.append(.sectionHeader(title))
-            items.append(contentsOf: makeItems(from: rows))
+            items.append(contentsOf: makeItems(from: rows, onDeleteHistory: onDeleteHistory))
         }
         return items
     }
 
-    func makeItems(from items: [NSMenuItem]) -> [AlternativeMenuItem] {
-        AlternativeMenu(nativeItems: items) { [weak self] item, modifiers in
-            self?.performItem(item, modifiers: modifiers)
-        }.items
+    func makeItems(
+        from items: [NSMenuItem],
+        onDeleteHistory: @escaping @MainActor (PasteboardHistory.ID) -> Void
+    ) -> [AlternativeMenuItem] {
+        AlternativeMenu(
+            nativeItems: items,
+            deleteAction: { item in
+                guard let id = item.representedObject as? PasteboardHistory.ID else { return nil }
+                return { onDeleteHistory(id) }
+            },
+            perform: { [weak self] item, modifiers in self?.performItem(item, modifiers: modifiers) }
+        ).items
     }
 }
 

@@ -57,6 +57,7 @@ public struct AlternativeMenuItem {
 
     let titleContent: Title
     let kind: Kind
+    private(set) var deleteAction: (@MainActor () -> Void)?
 
     var isSeparator: Bool {
         if case .separator = kind {
@@ -89,6 +90,17 @@ public struct AlternativeMenuItem {
 }
 
 public extension AlternativeMenuItem {
+    /// Returns a copy that runs an action when the user presses Delete or Forward Delete
+    /// while the item is highlighted.
+    ///
+    /// The menu stays open. The action can call
+    /// ``AlternativeMenuSession/updateItems(_:highlightingNearest:)`` to remove the item.
+    func onDelete(perform action: @escaping @MainActor () -> Void) -> AlternativeMenuItem {
+        var item = self
+        item.deleteAction = action
+        return item
+    }
+
     static var separator: AlternativeMenuItem { AlternativeMenuItem(.plain(""), kind: .separator) }
 
     static func action(

@@ -89,6 +89,15 @@ public final class AlternativeMenuSession {
     /// Returns `false` after dismissal or when selection has been cleared.
     public var hasHighlightedItem: Bool { root.selection != nil }
 
+    /// The rows leading to the highlighted item in the menu receiving keys, from the root menu
+    /// to the deepest submenu. `nil` when that menu has no highlighted item.
+    public var highlightedPath: [Int]? {
+        guard isPresented, let selection = activePanel.selection else {
+            return nil
+        }
+        return submenus.prefix(childIndex(after: activePanel)).map(\.parentRow) + [selection]
+    }
+
     /// Whether pressing Up or Down at an edge selects the opposite end of the active menu.
     /// Key repeats always stop at the edge. Defaults to `false`.
     public var isVerticalArrowKeyNavigationLoopingEnabled = false // swiftlint:disable:this identifier_name
@@ -231,6 +240,42 @@ public final class AlternativeMenuSession {
         updateSubmenuForSelection(in: root, opensSubmenu: true)
     }
 
+    /// Replaces the root contents and highlights the item closest to a previous position,
+    /// reopening the submenus that lead to it.
+    ///
+    /// Use this after removing an item to keep the user's place. In each menu, a row that is
+    /// missing or disabled falls back to the closest enabled row before it, then after it.
+    /// If a submenu's parent is no longer at its row, the fallback row is highlighted instead
+    /// of opening another submenu. Otherwise this behaves like ``updateItems(_:highlightsFirstItem:)``.
+    ///
+    /// - Parameters:
+    ///   - items: The complete replacement contents.
+    ///   - path: Rows from the root menu to the item, such as an earlier ``highlightedPath``.
+    public func updateItems(_ items: [AlternativeMenuItem], highlightingNearest path: [Int]) {
+        updateItems(items)
+        guard isPresented, dismissalTask == nil else {
+            return
+        }
+        // Keep the restored selection until the pointer moves.
+        lastPointer = nil
+        var panel = root
+        for (depth, row) in path.enumerated() {
+            guard let target = panel.nearestEnabledRow(to: row) else {
+                return
+            }
+            panel.selectRow(target, scroll: true, keepingSelectionOnScroll: true)
+            if depth < path.count - 1, target == row, panel.items[row].submenu != nil {
+                openSubmenu(of: panel, row: row, enteringFrom: .keyboard)
+                if let child = child(of: panel) {
+                    panel = child.panel
+                    continue
+                }
+            }
+            updateSubmenuForSelection(in: panel, opensSubmenu: true)
+            return
+        }
+    }
+
     /// Ends the current presentation immediately, without a dismissal animation.
     ///
     /// Cancels pending hover, scrolling, and confirmation tasks, removes event
@@ -259,6 +304,15 @@ public final class AlternativeMenuSession {
         keyEquivalentMatcher.updateItems([])
         root.dismiss()
         onDismiss?()
+    }
+}
+
+private extension AlternativeMenuPanel {
+    /// The given row if it is enabled. Otherwise the closest enabled row before it, then after it.
+    func nearestEnabledRow(to row: Int) -> Int? {
+        if items.indices.contains(row), items[row].isEnabled { return row }
+        return items.indices.prefix(max(row, 0)).last { items[$0].isEnabled }
+            ?? items.indices.dropFirst(max(row, 0)).first { items[$0].isEnabled }
     }
 }
 
@@ -565,6 +619,9 @@ extension AlternativeMenuSession {
         if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
+        if handlesKeyEquivalent, modifiers.isEmpty, deleteHighlightedItem(with: event, in: panel) {
+            return true
+        }
         // Without a matching shortcut NSMenu ends tracking immediately for
         // Control-Return, including with Shift. Keypad Enter still confirms.
         if key == "\r", modifiers.subtracting(.shift) == .control {
@@ -596,6 +653,17 @@ extension AlternativeMenuSession {
             return true
         }
         return handleUnmatchedKey(event, modifiers: modifiers, in: panel)
+    }
+
+    /// Runs the highlighted item's delete action. Holding the key does not delete further items.
+    private func deleteHighlightedItem(with event: NSEvent, in panel: AlternativeMenuPanel) -> Bool {
+        guard [.delete, .backspace, .deleteForward].contains(event.specialKey),
+            let selection = panel.selection, let action = panel.items[selection].deleteAction
+        else {
+            return false
+        }
+        if !event.isARepeat { action() }
+        return true
     }
 
     private var openingArrow: NSEvent.SpecialKey { root.isRightToLeft ? .leftArrow : .rightArrow }

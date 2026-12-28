@@ -119,6 +119,20 @@ session.updateItems([
 ])
 ```
 
+Attach `onDelete` to an item to run an action when the user presses Delete or
+Forward Delete while it is highlighted. The menu stays open, so the action can
+remove the item and keep the user's place:
+
+```swift
+let item = AlternativeMenuItem.action("Plain Text") { _ in print("Plain Text") }
+    .onDelete {
+        guard let path = session.highlightedPath else { return }
+        session.updateItems(makeItems(), highlightingNearest: path)
+    }
+```
+
+With a focused header, this requires opting in via `shouldHandleMenuKey`.
+
 Use SwiftUI's focus management for controls in the header. By default, the
 focused control receives root menu keys. When a submenu is visible, the opening
 arrow (Right in a left-to-right layout) enters it. Use `shouldHandleMenuKey`
