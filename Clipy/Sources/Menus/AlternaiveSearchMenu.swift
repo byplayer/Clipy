@@ -172,30 +172,13 @@ private extension AlternaiveSearchMenu {
         guard !Task.isCancelled else {
             return ([], [])
         }
-
-        let histories: [PasteboardHistoryDetail]
-        switch scope {
-        case .menu(.main), .menu(.history):
-            histories = pasteboardHistoryRepository.searchHistoryDetails(
-                query: query,
+        return MenuSearch(pasteboardHistoryRepository: pasteboardHistoryRepository, snippetRepository: snippetRepository)
+            .search(
+                query,
+                scope: scope,
                 sortsByCreatedAt: sortsByCreatedAt,
                 includesThumbnailAsset: includesThumbnailAsset,
                 limit: limit
             )
-        case .menu(.snippet), .snippetFolder:
-            histories = []
-        }
-
-        let snippets: [SnippetSearchResult]
-        switch scope {
-        case .menu(.main), .menu(.snippet):
-            snippets = snippetRepository.searchSnippets(query: query, folderID: nil, limit: limit)
-        case .menu(.history):
-            snippets = []
-        case .snippetFolder(let id):
-            snippets = snippetRepository.searchSnippets(query: query, folderID: id, limit: limit)
-        }
-
-        return (histories, snippets)
     }
 }
