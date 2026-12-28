@@ -31,6 +31,8 @@ struct BetaSettingsView: View {
     private var deletesHistoryWithDeleteKey
     @Shared(.deleteKeyModifier)
     private var deleteKeyModifier
+    @Shared(.showsSearchBar)
+    private var showsSearchBar
 
     var body: some View {
         VStack(spacing: 0) {
@@ -78,11 +80,12 @@ struct BetaSettingsView: View {
                         .Settings.deleteFromHistoryWithTheDeleteKey,
                         isOn: Binding($deletesHistoryWithDeleteKey)
                     )
+                    .disabled(!showsSearchBar)
                     modifierKeyPicker(
                         .Settings.deleteFromHistoryWithTheDeleteKey,
                         selection: Binding($deleteKeyModifier)
                     )
-                    .disabled(!deletesHistoryWithDeleteKey)
+                    .disabled(!showsSearchBar || !deletesHistoryWithDeleteKey)
 
                     Text(.Settings.deleteKeyDescription)
                         .settingDescription()
