@@ -12,16 +12,20 @@
 
 ## ブランチ
 
-| ブランチ                | worktree              | 役割                                                                         |
-| ----------------------- | --------------------- | ---------------------------------------------------------------------------- |
-| `main`                  | `clipy-main`          | 普段使うビルド用の統合ブランチ。直接開発しない                               |
-| `feature/search-window` | `clipy-search-window` | 検索ウィンドウ一式。本家に PR できる状態を保つ                               |
-| `fork/customizations`   | `clipy-upstream`      | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
+| ブランチ                    | worktree                  | 役割                                                                         |
+| --------------------------- | ------------------------- | ---------------------------------------------------------------------------- |
+| `main`                      | `clipy-main`              | 普段使うビルド用の統合ブランチ。直接開発しない                               |
+| `feature/fuzzy-menu-search` | `clipy-fuzzy-menu-search` | 本家のメニュー検索を fzf 方式のあいまい一致とスコア順にする                  |
+| `feature/history-removal`   | `clipy-history-removal`   | メニューで選択中の履歴を「修飾キー + Delete」で削除する                      |
+| `fork/customizations`       | `clipy-upstream`          | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
+| `feature/search-window`     | `clipy-search-window`     | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
 
-- `main` = `clipy/develop` + `fork/customizations` + 各 `feature/*`
+- `main` = `clipy/develop` + `fork/customizations` + 各 `feature/*`（保管用の `feature/search-window` を除く。以下の「各 `feature/*`」も同じ）
+- `feature/search-window` は 2026-12-28 に `main` から外した。新しいメニュー検索で足りると分かるまで残す。その間は更新せず、`clipy/develop` も取り込まない
 - 新しい機能は `clipy/develop` から `feature/<name>` を作る。1 機能 = 1 ブランチ = 1 PR とする
 - `feature/*` に fork 専用の変更を入れない。`fork/customizations` にも依存させない
 - 修正は、その変更を持つブランチにコミットしてから `main` にマージする。`main` だけに修正を残さない
+- worktree とブランチの名前に `-delete` を含めない。ビルド中の `lsregister` がセキュリティツールに誤検知され、プロセスを止められたことがある
 - `origin/legacy-main` は旧 fork の保存用。更新しない
 
 ## 本家の更新を取り込む手順
@@ -32,13 +36,16 @@ rebase ではなく merge で取り込む。
 2. `fork/customizations` と各 `feature/*` に、それぞれの worktree で `clipy/develop` をマージする
 3. 本家のバージョンが上がっていたら、`fork/customizations` で `CLIPY_FORK_VERSION` を `fork.1` に戻し、`CHANGELOG.fork.md` を更新する
 4. `main` に `fork/customizations`、各 `feature/*` の順でマージする。`clipy/develop` は `main` に直接マージしない
-5. `main` に余分な差分がないか確認する。feature が 1 本なら、次のコマンドの出力が空になる
+5. `main` に余分な差分がないか確認する。次のコマンドの出力が `project.pbxproj` だけになる（2 本の feature の追加行がぶつかり、コンフリクトの印が残るため）
 
    ```bash
-   git diff --stat "$(git merge-tree --write-tree fork/customizations feature/search-window)" main
+   tree=$(git merge-tree --write-tree fork/customizations feature/fuzzy-menu-search | head -1)
+   base=$(git commit-tree "$tree" -p fork/customizations -p feature/fuzzy-menu-search -m check)
+   git diff --stat "$(git merge-tree --write-tree "$base" feature/history-removal | head -1)" main
    ```
 
 6. `main` で `./install.sh` を実行する（lint、テスト、Release ビルド、インストール）
+   - 2026-12-28 の時点では、本家のままでも `performRecognizesTextInImage()` と `followsSystemCollationForFullWidthLatinTitles()` が手元で失敗し、`install.sh` が止まる。失敗がこの 2 件だけなら `--skip-test` を付けて実行する
 7. 成功したら `main` と取り込み先のブランチを `origin` に push し、`build/`（数 GB）を削除する
 
 コンフリクトの注意点:

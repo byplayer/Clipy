@@ -6,6 +6,21 @@ Upstream changes are listed in [Clipy/Clipy releases](https://github.com/Clipy/C
 Versions use `<upstream version>+fork.<n>`. The fork number restarts at 1 when the upstream version changes.
 Each entry records the upstream commit it is based on.
 
+## [2.0.0+fork.2] - 2026-12-28
+
+### Based on
+
+- Clipy/Clipy `develop` @ `19ec623` (2.0.0, 2026-12-27)
+
+### Added
+
+- The menu search ranks results with fzf-style fuzzy matching, so `gco` finds `git checkout`. The best 15 results across history and snippets are shown.
+- Delete the highlighted history with Command-Delete while a menu with a search bar is open. The Beta settings can change the modifier key or turn this off.
+
+### Removed
+
+- The separate search window, with its shortcut, preview, and list of up to 100 results. Turn on the search bar in Settings and use the menu instead. The code is kept on the `feature/search-window` branch for now.
+
 ## [2.0.0+fork.1] - 2026-12-27
 
 ### Based on
