@@ -56,18 +56,7 @@ final class PasteService {
 
     // MARK: - Modifiers
     private func isPressedModifier(_ setting: Int, in flags: NSEvent.ModifierFlags) -> Bool {
-        switch setting {
-        case 0:
-            flags.contains(.command)
-        case 1:
-            flags.contains(.shift)
-        case 2:
-            flags.contains(.control)
-        case 3:
-            flags.contains(.option)
-        default:
-            false
-        }
+        NSEvent.ModifierFlags(modifierSetting: setting).map(flags.contains) ?? false
     }
 }
 
@@ -231,6 +220,19 @@ private extension PasteService {
         // Post Paste Command
         keyDown?.post(tap: .cgAnnotatedSessionEventTap)
         keyUp?.post(tap: .cgAnnotatedSessionEventTap)
+    }
+}
+
+extension NSEvent.ModifierFlags {
+    /// The modifier key for a value stored by the modifier pickers in Settings.
+    init?(modifierSetting: Int) {
+        switch modifierSetting {
+        case 0: self = .command
+        case 1: self = .shift
+        case 2: self = .control
+        case 3: self = .option
+        default: return nil
+        }
     }
 }
 

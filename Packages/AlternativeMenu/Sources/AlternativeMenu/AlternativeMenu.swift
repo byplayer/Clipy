@@ -57,7 +57,7 @@ public struct AlternativeMenuItem {
 
     let titleContent: Title
     let kind: Kind
-    private(set) var deleteAction: (@MainActor () -> Void)?
+    private(set) var deleteAction: (modifiers: NSEvent.ModifierFlags, perform: @MainActor () -> Void)?
 
     var isSeparator: Bool {
         if case .separator = kind {
@@ -95,9 +95,14 @@ public extension AlternativeMenuItem {
     ///
     /// The menu stays open. The action can call
     /// ``AlternativeMenuSession/updateItems(_:highlightingNearest:)`` to remove the item.
-    func onDelete(perform action: @escaping @MainActor () -> Void) -> AlternativeMenuItem {
+    ///
+    /// - Parameter modifiers: The exact combination of Command, Option, Control, and Shift to hold.
+    ///   Defaults to none.
+    func onDelete(
+        modifiers: NSEvent.ModifierFlags = [], perform action: @escaping @MainActor () -> Void
+    ) -> AlternativeMenuItem {
         var item = self
-        item.deleteAction = action
+        item.deleteAction = (modifiers.intersection([.command, .option, .control, .shift]), action)
         return item
     }
 

@@ -48,6 +48,7 @@ struct AppStorageValuesTests {
         @Shared(.pastesPlainTextWithModifier) var pastesPlainTextWithModifier
         @Shared(.deletesHistoryWithModifier) var deletesHistoryWithModifier
         @Shared(.pastesAndDeletesHistoryWithModifier) var pastesAndDeletesHistoryWithModifier
+        @Shared(.deletesHistoryWithDeleteKey) var deletesHistoryWithDeleteKey
         @Shared(.observesScreenshots) var observesScreenshots
 
         #expect(!isLaunchAtLogin)
@@ -78,6 +79,7 @@ struct AppStorageValuesTests {
         #expect(pastesPlainTextWithModifier)
         #expect(!deletesHistoryWithModifier)
         #expect(!pastesAndDeletesHistoryWithModifier)
+        #expect(deletesHistoryWithDeleteKey)
         #expect(!observesScreenshots)
     }
 
@@ -102,6 +104,7 @@ struct AppStorageValuesTests {
         @Shared(.plainTextPasteModifier) var plainTextPasteModifier
         @Shared(.historyDeletionModifier) var historyDeletionModifier
         @Shared(.pasteAndDeleteHistoryModifier) var pasteAndDeleteHistoryModifier
+        @Shared(.deleteKeyModifier) var deleteKeyModifier
 
         #expect(searchSettingsViewCount == 0)
         #expect(maximumHistoryCount == 30)
@@ -116,6 +119,7 @@ struct AppStorageValuesTests {
         #expect(plainTextPasteModifier == 0)
         #expect(historyDeletionModifier == 0)
         #expect(pasteAndDeleteHistoryModifier == 0)
+        #expect(deleteKeyModifier == 0)
     }
 
     @Test
