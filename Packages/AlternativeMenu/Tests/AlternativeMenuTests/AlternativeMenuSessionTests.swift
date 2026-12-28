@@ -2592,6 +2592,27 @@ extension AlternativeMenuSessionTests {
         #expect(session.isVisible)
     }
 
+    @Test
+    func deleteActionRequiresItsExactModifiers() throws {
+        var deletions = 0
+        let editor = NSTextView()
+        let (session, root) = try presentWithFocusedHeader(editor, highlightsFirstItem: false, shouldHandleMenuKey: { _ in true })
+        defer { session.dismiss() }
+        session.updateItems(
+            [.action("Item") { _ in }.onDelete(modifiers: .command) { deletions += 1 }], highlightsFirstItem: true
+        )
+        editor.string = "AB"
+        editor.setSelectedRange(NSRange(location: 2, length: 0))
+        try sendKey(.delete, code: 51, to: root)
+        #expect(editor.string == "A")
+        try sendKey(.delete, code: 51, modifiers: [.command, .shift], to: root)
+        #expect(deletions == 0)
+        editor.string = "A"
+        try sendKey(.delete, code: 51, modifiers: .command, to: root)
+        #expect(deletions == 1)
+        #expect(editor.string == "A")
+    }
+
     @Test(arguments: [false, true])
     func focusedHeaderReceivesDeleteUnlessTheMenuHandlesIt(handlesKey: Bool) throws {
         let editor = NSTextView()

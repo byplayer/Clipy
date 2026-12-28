@@ -25,6 +25,10 @@ final class AlternativeMenuBuilder {
     private var pasteService
     @Shared(.showsSnippetsAboveHistory)
     private var showsSnippetsAboveHistory
+    @Shared(.deletesHistoryWithDeleteKey)
+    private var deletesHistoryWithDeleteKey
+    @Shared(.deleteKeyModifier)
+    private var deleteKeyModifier
 
     nonisolated init(nativeBuilder: NSMenuBuilder) {
         self.nativeBuilder = nativeBuilder
@@ -77,11 +81,12 @@ final class AlternativeMenuBuilder {
         from items: [NSMenuItem],
         onDeleteHistory: @escaping @MainActor (PasteboardHistory.ID) -> Void
     ) -> [AlternativeMenuItem] {
-        AlternativeMenu(
+        let deleteModifiers = deletesHistoryWithDeleteKey ? NSEvent.ModifierFlags(modifierSetting: deleteKeyModifier) : nil
+        return AlternativeMenu(
             nativeItems: items,
-            deleteAction: { item in
-                guard let id = item.representedObject as? PasteboardHistory.ID else { return nil }
-                return { onDeleteHistory(id) }
+            customize: { item, nativeItem in
+                guard let deleteModifiers, let id = nativeItem.representedObject as? PasteboardHistory.ID else { return item }
+                return item.onDelete(modifiers: deleteModifiers) { onDeleteHistory(id) }
             },
             perform: { [weak self] item, modifiers in self?.performItem(item, modifiers: modifiers) }
         ).items

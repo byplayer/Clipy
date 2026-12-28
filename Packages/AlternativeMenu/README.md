@@ -131,7 +131,9 @@ let item = AlternativeMenuItem.action("Plain Text") { _ in print("Plain Text") }
     }
 ```
 
-With a focused header, this requires opting in via `shouldHandleMenuKey`.
+Pass `modifiers:` to require modifier keys, so that Delete alone keeps editing
+text in the header. With a focused header, this requires opting in via
+`shouldHandleMenuKey`.
 
 Use SwiftUI's focus management for controls in the header. By default, the
 focused control receives root menu keys. When a submenu is visible, the opening

@@ -1476,6 +1476,65 @@
         }
       }
     },
+    "Delete from history with the Delete key" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Löschtaste aus dem Verlauf löschen"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف از تاریخچه با کلید Delete"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izbriši iz povijesti tipkom Delete"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina dalla cronologia con il tasto Canc"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleteキーで履歴から削除"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar do histórico com a tecla Delete"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete tuşuyla geçmişten sil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видаляти з історії клавішею Delete"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 Delete 键从历史记录中删除"
+          }
+        }
+      }
+    },
     "Diagnostics:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -7032,6 +7091,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "预览使用复制时的设置。已保存的预览不会改变。"
+          }
+        }
+      }
+    },
+    "deleteKeyDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücke im Menü mit Suchleiste die gewählte Taste zusammen mit der Löschtaste, um den markierten Verlaufseintrag zu löschen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In a menu with a search bar, press the selected key and Delete to delete the highlighted history item."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در منوی دارای نوار جستجو، کلید انتخاب‌شده را همراه با Delete فشار دهید تا مورد برجسته‌شدهٔ تاریخچه حذف شود."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U izborniku s trakom za pretraživanje pritisnite odabranu tipku i Delete da biste izbrisali označenu stavku povijesti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nel menu con la barra di ricerca, premi il tasto selezionato insieme a Canc per eliminare l’elemento evidenziato della cronologia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索バーのあるメニューで、選択したキーを押しながらDeleteキーを押すと、選択中の履歴を削除します。"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No menu com a barra de busca, pressione a tecla selecionada e Delete para apagar o item destacado do histórico."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama çubuklu menüde, vurgulanan geçmiş öğesini silmek için seçilen tuşla birlikte Delete tuşuna basın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У меню з рядком пошуку натисніть вибрану клавішу разом із Delete, щоб видалити виділений елемент історії."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在带有搜索栏的菜单中，按住所选按键并按 Delete 键，可删除高亮显示的历史记录项。"
           }
         }
       }

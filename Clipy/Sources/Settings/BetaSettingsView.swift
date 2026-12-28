@@ -27,6 +27,10 @@ struct BetaSettingsView: View {
     private var pastesAndDeletesHistoryWithModifier
     @Shared(.pasteAndDeleteHistoryModifier)
     private var pasteAndDeleteHistoryModifier
+    @Shared(.deletesHistoryWithDeleteKey)
+    private var deletesHistoryWithDeleteKey
+    @Shared(.deleteKeyModifier)
+    private var deleteKeyModifier
 
     var body: some View {
         VStack(spacing: 0) {
@@ -68,6 +72,19 @@ struct BetaSettingsView: View {
                     .disabled(!pastesAndDeletesHistoryWithModifier)
 
                     Text(.Settings.holdTheSelectedKeyWhileChoosingAHistoryItemToPerformTheAction)
+                        .settingDescription()
+
+                    Toggle(
+                        .Settings.deleteFromHistoryWithTheDeleteKey,
+                        isOn: Binding($deletesHistoryWithDeleteKey)
+                    )
+                    modifierKeyPicker(
+                        .Settings.deleteFromHistoryWithTheDeleteKey,
+                        selection: Binding($deleteKeyModifier)
+                    )
+                    .disabled(!deletesHistoryWithDeleteKey)
+
+                    Text(.Settings.deleteKeyDescription)
                         .settingDescription()
                 }
             }

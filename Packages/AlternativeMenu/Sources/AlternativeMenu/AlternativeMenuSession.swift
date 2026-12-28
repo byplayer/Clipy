@@ -619,7 +619,7 @@ extension AlternativeMenuSession {
         if handlesKeyEquivalent, handleKeyEquivalent(event) {
             return true
         }
-        if handlesKeyEquivalent, modifiers.isEmpty, deleteHighlightedItem(with: event, in: panel) {
+        if handlesKeyEquivalent, deleteHighlightedItem(with: event, modifiers: modifiers, in: panel) {
             return true
         }
         // Without a matching shortcut NSMenu ends tracking immediately for
@@ -656,13 +656,16 @@ extension AlternativeMenuSession {
     }
 
     /// Runs the highlighted item's delete action. Holding the key does not delete further items.
-    private func deleteHighlightedItem(with event: NSEvent, in panel: AlternativeMenuPanel) -> Bool {
+    private func deleteHighlightedItem(
+        with event: NSEvent, modifiers: NSEvent.ModifierFlags, in panel: AlternativeMenuPanel
+    ) -> Bool {
         guard [.delete, .backspace, .deleteForward].contains(event.specialKey),
-            let selection = panel.selection, let action = panel.items[selection].deleteAction
+            let selection = panel.selection, let action = panel.items[selection].deleteAction,
+            action.modifiers == modifiers
         else {
             return false
         }
-        if !event.isARepeat { action() }
+        if !event.isARepeat { action.perform() }
         return true
     }
 

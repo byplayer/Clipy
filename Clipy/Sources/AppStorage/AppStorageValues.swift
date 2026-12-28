@@ -127,6 +127,10 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
         Self[.appStorage(AppStorageKeys.pasteAndDeleteHistory.rawValue), default: false]
     }
 
+    static var deletesHistoryWithDeleteKey: Self {
+        Self[.appStorage(AppStorageKeys.deletesHistoryWithDeleteKey.rawValue), default: true]
+    }
+
     static var observesScreenshots: Self {
         Self[.appStorage(AppStorageKeys.observerScreenshot.rawValue), default: false]
     }
@@ -183,6 +187,10 @@ extension SharedKey where Self == AppStorageKey<Int>.Default {
 
     static var pasteAndDeleteHistoryModifier: Self {
         Self[.appStorage(AppStorageKeys.pasteAndDeleteHistoryModifier.rawValue), default: 0]
+    }
+
+    static var deleteKeyModifier: Self {
+        Self[.appStorage(AppStorageKeys.deleteKeyModifier.rawValue), default: 0]
     }
 }
 

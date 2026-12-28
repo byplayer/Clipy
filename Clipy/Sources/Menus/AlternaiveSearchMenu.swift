@@ -26,9 +26,6 @@ final class AlternaiveSearchMenu {
     private var query = ""
     private var highlightsFirstSearchResult = false
     private var reloadInitialItems: @MainActor () -> [NSMenuItem] = { [] }
-    /// The highlighted item when editing the query last changed the results.
-    /// `nil` once the user moves through the items, or before the query is edited.
-    private var pathAfterEditing: [Int]??
     private lazy var session = makeSession()
 
     @Dependency(\.continuousClock) private var clock
@@ -59,7 +56,6 @@ final class AlternaiveSearchMenu {
         seatchState.isSearching = false
         query = ""
         highlightsFirstSearchResult = false
-        pathAfterEditing = nil
         self.reloadInitialItems = reloadInitialItems
         self.initialItems = makeItems(from: initialItems)
         session.present(
@@ -81,7 +77,6 @@ final class AlternaiveSearchMenu {
         let newQuery = seatchState.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query != newQuery else { return }
         query = newQuery
-        pathAfterEditing = .some(session.highlightedPath)
         search()
     }
 
@@ -142,7 +137,6 @@ final class AlternaiveSearchMenu {
         }
         highlightsFirstSearchResult = highlightsFirstItemOnPopUp || session.hasHighlightedItem || highlightsFirstSearchResult
         session.updateItems(items, highlightsFirstItem: highlightsFirstSearchResult)
-        if pathAfterEditing != nil { pathAfterEditing = .some(session.highlightedPath) }
     }
 
     /// Deletes a history while keeping the menu open, and highlights the item that takes its place.
@@ -151,27 +145,6 @@ final class AlternaiveSearchMenu {
         pasteboardHistoryRepository.deleteHistory(id: id)
         initialItems = makeItems(from: reloadInitialItems())
         search(highlightingNearest: path)
-    }
-
-    /// The search field keeps the focus, so the delete keys edit the query while there is text to delete.
-    ///
-    /// Delete also stays in the field after the query is cleared, until the user moves to an item.
-    /// Pressing it once too often must not delete a history that search highlighted automatically.
-    private func shouldHandleMenuKey(_ event: NSEvent) -> Bool {
-        switch event.specialKey {
-        case .delete, .backspace:
-            guard seatchState.text.isEmpty else { return false }
-            if let path = pathAfterEditing { return path != session.highlightedPath }
-            return true
-        case .deleteForward:
-            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else { return true }
-            return editor.selectedRange() == NSRange(location: editor.string.utf16.count, length: 0)
-        case .upArrow, .downArrow:
-            pathAfterEditing = nil
-            return true
-        default:
-            return true
-        }
     }
 
     private func cancelSearch() {
@@ -188,10 +161,9 @@ final class AlternaiveSearchMenu {
             headerHeight: topPadding + fieldHeight + bottomPadding,
             minimumSymbolColumnWidth: builder.minimumSymbolColumnWidth,
             passesScrollWheelToHeader: false,
-            shouldHandleMenuKey: { [weak self] event in
-                guard let self else { return true }
-                refreshResults()
-                return shouldHandleMenuKey(event)
+            shouldHandleMenuKey: { [weak self] _ in
+                self?.refreshResults()
+                return true
             },
             onDismiss: { [weak self] in
                 self?.cancelSearch()

@@ -55,6 +55,8 @@ enum AppStorageKeys: String {
     case deleteHistoryModifier = "kCPYBetaDeleteHistoryModifier"
     case pasteAndDeleteHistory = "kCPYBetaPasteAndDeleteHistory"
     case pasteAndDeleteHistoryModifier = "kCPYBetapasteAndDeleteHistoryModifier"
+    case deletesHistoryWithDeleteKey
+    case deleteKeyModifier
     case observerScreenshot = "kCPYBetaObserveScreenshot"
     case pasteboardTypeSettings
     case excludedApplications

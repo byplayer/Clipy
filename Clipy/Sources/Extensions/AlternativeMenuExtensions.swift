@@ -17,7 +17,7 @@ extension AlternativeMenu {
     @MainActor
     init(
         nativeItems: [NSMenuItem],
-        deleteAction: @escaping @MainActor (NSMenuItem) -> (@MainActor () -> Void)? = { _ in nil },
+        customize: @MainActor (AlternativeMenuItem, NSMenuItem) -> AlternativeMenuItem = { item, _ in item },
         perform: @escaping @MainActor @Sendable (NSMenuItem, NSEvent.ModifierFlags) -> Void
     ) {
         self.init(
@@ -33,7 +33,7 @@ extension AlternativeMenu {
                         return .sectionHeader(item.title, image: item.image, toolTip: item.toolTip)
                     }
                     if let submenu = item.submenu {
-                        let menu = AlternativeMenu(nativeItems: submenu.items, deleteAction: deleteAction, perform: perform)
+                        let menu = AlternativeMenu(nativeItems: submenu.items, customize: customize, perform: perform)
                         if let title = item.attributedTitle {
                             return .submenu(
                                 attributedTitle: title,
@@ -76,7 +76,7 @@ extension AlternativeMenu {
                             perform: action
                         )
                     }
-                    return deleteAction(item).map { menuItem.onDelete(perform: $0) } ?? menuItem
+                    return customize(menuItem, item)
                 }
         )
     }

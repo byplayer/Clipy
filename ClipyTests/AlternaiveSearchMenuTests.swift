@@ -58,52 +58,55 @@ struct AlternaiveSearchMenuTests {
         #expect(panel.isVisible)
     }
 
-    @Test
-    func deleteEditsTheQueryBeforeDeletingHistory() async throws {
-        saveHistory("apple", updateAt: 1)
-        saveHistory("apple pie", updateAt: 2)
-        let (menu, panel) = try await presentMenu()
-        defer { menu.dismiss() }
-        try sendDown(to: panel)
-        let editor = try #require(panel.firstResponder as? NSTextView)
-
-        editor.insertText("ap", replacementRange: NSRange(location: NSNotFound, length: 0))
-        try await Task.sleep(for: .milliseconds(300))
-        try send(.delete, to: panel)
-        try await Task.sleep(for: .milliseconds(100))
-        try send(.delete, to: panel)
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(editor.string.isEmpty)
-        // One press too many does not delete the automatically highlighted history.
-        try send(.delete, to: panel)
-        #expect(titles.count == 2)
-
-        try sendDown(to: panel)
-        try send(.delete, to: panel)
-        #expect(titles.count == 1)
-    }
-
-    @Test
-    func forwardDeleteDeletesASearchResultWhenTheCaretIsAtTheEnd() async throws {
+    @Test(arguments: [DeleteKey.delete, .deleteForward])
+    func deleteWithTheModifierDeletesASearchResult(key: DeleteKey) async throws {
         saveHistory("apple", updateAt: 1)
         saveHistory("banana", updateAt: 2)
         let (menu, panel) = try await presentMenu()
         defer { menu.dismiss() }
         try sendDown(to: panel)
         let editor = try #require(panel.firstResponder as? NSTextView)
-        editor.insertText("apple", replacementRange: NSRange(location: NSNotFound, length: 0))
-        try await Task.sleep(for: .milliseconds(300))
+        editor.insertText("apples", replacementRange: NSRange(location: NSNotFound, length: 0))
+        try await Task.sleep(for: .milliseconds(100))
 
-        editor.setSelectedRange(NSRange(location: 0, length: 0))
-        try send(.deleteForward, to: panel)
-        #expect(editor.string == "pple")
+        // Without the modifier, Delete edits the query.
+        try send(.delete, modifiers: [], to: panel)
+        #expect(editor.string == "apple")
         #expect(titles == ["banana", "apple"])
 
         try await Task.sleep(for: .milliseconds(300))
-        editor.setSelectedRange(NSRange(location: 4, length: 0))
-        try send(.deleteForward, to: panel)
+        try send(key, to: panel)
         #expect(titles == ["banana"])
-        #expect(editor.string == "pple")
+        #expect(editor.string == "apple")
+    }
+
+    @Test
+    func deleteUsesTheModifierInSettings() async throws {
+        saveHistory("apple", updateAt: 1)
+        @Shared(.deleteKeyModifier) var deleteKeyModifier
+        $deleteKeyModifier.withLock { $0 = 3 }
+        let (menu, panel) = try await presentMenu()
+        defer { menu.dismiss() }
+        try sendDown(to: panel)
+
+        try send(.delete, modifiers: [], to: panel)
+        try send(.delete, modifiers: .command, to: panel)
+        #expect(titles == ["apple"])
+        try send(.delete, modifiers: .option, to: panel)
+        #expect(titles.isEmpty)
+    }
+
+    @Test
+    func deleteKeyCanBeTurnedOff() async throws {
+        saveHistory("apple", updateAt: 1)
+        @Shared(.deletesHistoryWithDeleteKey) var deletesHistoryWithDeleteKey
+        $deletesHistoryWithDeleteKey.withLock { $0 = false }
+        let (menu, panel) = try await presentMenu()
+        defer { menu.dismiss() }
+        try sendDown(to: panel)
+
+        try send(.delete, to: panel)
+        #expect(titles == ["apple"])
     }
 }
 
@@ -158,17 +161,21 @@ private extension AlternaiveSearchMenuTests {
     }
 
     func sendDown(to panel: NSPanel) throws {
-        try send(.downArrow, code: 125, isARepeat: false, to: panel)
+        try send(.downArrow, code: 125, modifiers: [], isARepeat: false, to: panel)
     }
 
-    func send(_ key: DeleteKey, isARepeat: Bool = false, to panel: NSPanel) throws {
-        try send(key.event.key, code: key.event.code, isARepeat: isARepeat, to: panel)
+    func send(
+        _ key: DeleteKey, modifiers: NSEvent.ModifierFlags = .command, isARepeat: Bool = false, to panel: NSPanel
+    ) throws {
+        try send(key.event.key, code: key.event.code, modifiers: modifiers, isARepeat: isARepeat, to: panel)
     }
 
-    func send(_ key: NSEvent.SpecialKey, code: UInt16, isARepeat: Bool, to panel: NSPanel) throws {
+    func send(
+        _ key: NSEvent.SpecialKey, code: UInt16, modifiers: NSEvent.ModifierFlags, isARepeat: Bool, to panel: NSPanel
+    ) throws {
         let characters = String(key.unicodeScalar)
         let event = try #require(NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber, context: nil,
+            with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0, windowNumber: panel.windowNumber, context: nil,
             characters: characters, charactersIgnoringModifiers: characters, isARepeat: isARepeat, keyCode: code
         ))
         NSApp.sendEvent(event)
