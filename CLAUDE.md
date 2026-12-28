@@ -12,13 +12,14 @@
 
 ## ブランチ
 
-| ブランチ                    | worktree                  | 役割                                                                         |
-| --------------------------- | ------------------------- | ---------------------------------------------------------------------------- |
-| `main`                      | `clipy-main`              | 普段使うビルド用の統合ブランチ。直接開発しない                               |
-| `feature/fuzzy-menu-search` | `clipy-fuzzy-menu-search` | 本家のメニュー検索を fzf 方式のあいまい一致とスコア順にする                  |
-| `feature/history-removal`   | `clipy-history-removal`   | メニューで選択中の履歴を「修飾キー + Delete」で削除する                      |
-| `fork/customizations`       | `clipy-upstream`          | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
-| `feature/search-window`     | なし（削除済み）          | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
+| ブランチ                     | worktree                   | 役割                                                                         |
+| ---------------------------- | -------------------------- | ---------------------------------------------------------------------------- |
+| `main`                       | `clipy-main`               | 普段使うビルド用の統合ブランチ。直接開発しない                               |
+| `feature/fuzzy-menu-search`  | `clipy-fuzzy-menu-search`  | 本家のメニュー検索を fzf 方式のあいまい一致とスコア順にする                  |
+| `feature/history-removal`    | `clipy-history-removal`    | メニューで選択中の履歴を「修飾キー + Delete」で削除する                      |
+| `feature/wait-until-timeout` | `clipy-wait-until-timeout` | テストの `waitUntil` に 30 秒の制限時間を付ける（本家 PR #868、issue #867）  |
+| `fork/customizations`        | `clipy-upstream`           | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
+| `feature/search-window`      | なし（削除済み）           | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
 
 - `main` = `clipy/develop` + `fork/customizations` + 各 `feature/*`（保管用の `feature/search-window` を除く。以下の「各 `feature/*`」も同じ）
 - `feature/search-window` は 2026-12-28 に `main` から外した。新しいメニュー検索で足りると分かるまで残す。その間は更新せず、`clipy/develop` も取り込まない。worktree は削除済みで、必要なら `git worktree add ../clipy-search-window feature/search-window` で作り直す
@@ -41,7 +42,9 @@ rebase ではなく merge で取り込む。
    ```bash
    tree=$(git merge-tree --write-tree fork/customizations feature/fuzzy-menu-search | head -1)
    base=$(git commit-tree "$tree" -p fork/customizations -p feature/fuzzy-menu-search -m check)
-   git diff --stat "$(git merge-tree --write-tree "$base" feature/history-removal | head -1)" main
+   tree=$(git merge-tree --write-tree "$base" feature/history-removal | head -1)
+   base=$(git commit-tree "$tree" -p "$base" -p feature/history-removal -m check)
+   git diff --stat "$(git merge-tree --write-tree "$base" feature/wait-until-timeout | head -1)" main
    ```
 
 6. `main` で `./install.sh` を実行する（lint、テスト、Release ビルド、インストール）
