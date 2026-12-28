@@ -6,15 +6,16 @@
 
 ## 進捗
 
-| ステップ | 状態 |
-|---|---|
-| 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10） |
-| 2. `fork/customizations` | ✅ 完了（2026-12-10）。Release ワークフローは無効化済み、CI はそのまま |
-| 3. `feature/history-export-import` | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認。本家にマージされたためブランチは削除済み（2026-12-27） |
-| 4. `feature/search-window` | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施 |
-| 5. `main` の作り直し | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1） |
-| 6. 旧データの移行（export/import で行う） | ✅ 完了（2026-12-10）。旧データは `~/clipy-legacy-backup-20261210/` に退避 |
-| 7. 本家への PR | 進行中。export/import は [#825](https://github.com/Clipy/Clipy/pull/825) で提出し（2026-12-10）、マージ済み。検索ウィンドウは様子を見てから提案する（下書きは `doc/pr-drafts/`） |
+| ステップ                                                      | 状態                                                                                                                                                                        |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. 準備（本家の状態でビルドとテストを確認、旧 `main` を保存） | ✅ 完了（2026-12-10）                                                                                                                                                       |
+| 2. `fork/customizations`                                      | ✅ 完了（2026-12-10）。Release ワークフローは無効化済み、CI はそのまま                                                                                                      |
+| 3. `feature/history-export-import`                            | ✅ 完了（2026-12-10）。実機で旧 fork の履歴 998 件の import を確認。本家にマージされたためブランチは削除済み（2026-12-27）                                                  |
+| 4. `feature/search-window`                                    | ✅ 完了（2026-12-10）。4 コミット。実機での確認は未実施                                                                                                                     |
+| 5. `main` の作り直し                                          | ✅ 完了（2026-12-10）。`origin/main` を置き換え、ローカルのディレクトリ構成も変更（6.1）                                                                                    |
+| 6. 旧データの移行（export/import で行う）                     | ✅ 完了（2026-12-10）。旧データは `~/clipy-legacy-backup-20261210/` に退避                                                                                                  |
+| 7. 本家への PR                                                | 進行中。export/import は [#825](https://github.com/Clipy/Clipy/pull/825) で提出し（2026-12-10）、マージ済み。検索ウィンドウの提案は保留（下書きは `doc/pr-drafts/` に残す） |
+| 8. 検索ウィンドウから本家のメニュー検索へ切り替え             | ✅ 完了（2026-12-28）。`main` から `feature/search-window` を外し、`feature/fuzzy-menu-search` と `feature/history-removal` に置き換えた（5.4）                             |
 
 ## 1. 背景と方針
 
@@ -26,14 +27,14 @@
 
 両者は同じ近代化作業を別々に実装している。
 
-| 項目 | fork（旧 2.x） | 本家 develop |
-|---|---|---|
-| 依存管理 | CocoaPods → SPM（独自に移行） | CocoaPods → SPM（#597〜#606） |
-| DB | realm-swift v20 | **Realm を廃止して SQLiteData/GRDB へ移行**（#609, #615, #620） |
-| Ruby / fastlane | 削除 | fastlane match・署名済み DMG の作成で使用 |
-| 設定画面 | 既存の xib を改修 | xib を廃止して SwiftUI で作り直し |
-| ローカライズ | Localizable.strings + SwiftGen | String Catalog |
-| テスト | Quick/Nimble | Swift Testing |
+| 項目            | fork（旧 2.x）                 | 本家 develop                                                    |
+| --------------- | ------------------------------ | --------------------------------------------------------------- |
+| 依存管理        | CocoaPods → SPM（独自に移行）  | CocoaPods → SPM（#597〜#606）                                   |
+| DB              | realm-swift v20                | **Realm を廃止して SQLiteData/GRDB へ移行**（#609, #615, #620） |
+| Ruby / fastlane | 削除                           | fastlane match・署名済み DMG の作成で使用                       |
+| 設定画面        | 既存の xib を改修              | xib を廃止して SwiftUI で作り直し                               |
+| ローカライズ    | Localizable.strings + SwiftGen | String Catalog                                                  |
+| テスト          | Quick/Nimble                   | Swift Testing                                                   |
 
 **方針: 本家 `develop` をベースにして、fork 独自機能を機能単位で載せ直す。**
 （マージすると衝突解消の作業量が移植とほぼ同じになり、履歴も複雑になるため）
@@ -44,14 +45,14 @@
 
 ### 機能 1. 検索ウィンドウ（インクリメンタルサーチ UI）
 
-| # | 機能 | 内容 | 本家の状況 |
-|---|---|---|---|
-| 1-1 | 専用ホットキー | ショートカット設定で登録し、画面上部中央にパネルを表示 | なし（メニューに検索バーを付ける方式） |
-| 1-2 | インクリメンタルサーチ | 入力ごとに 50ms デバウンスで再検索。クエリが空なら最新履歴を表示 | メニュー内の検索としてはあり |
-| 1-3 | 履歴とスニペットの横断検索 | 1 つのリストに混ぜてスコア順に表示 | あり（ただし表示は別セクション） |
-| 1-4 | fzf FuzzyMatchV2 方式のあいまい一致 | 単語境界・連続一致にボーナスを付けるスコアリング | **なし**（FTS5 trigram による部分一致のみ） |
-| 1-5 | 複数単語クエリ | スペース区切りの全語を満たすものだけ残す（AND） | あり（部分一致の AND） |
-| 1-6 | 最大 100 件表示 | | 件数は設定値で制限 |
+| #   | 機能                                | 内容                                                             | 本家の状況                                  |
+| --- | ----------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| 1-1 | 専用ホットキー                      | ショートカット設定で登録し、画面上部中央にパネルを表示           | なし（メニューに検索バーを付ける方式）      |
+| 1-2 | インクリメンタルサーチ              | 入力ごとに 50ms デバウンスで再検索。クエリが空なら最新履歴を表示 | メニュー内の検索としてはあり                |
+| 1-3 | 履歴とスニペットの横断検索          | 1 つのリストに混ぜてスコア順に表示                               | あり（ただし表示は別セクション）            |
+| 1-4 | fzf FuzzyMatchV2 方式のあいまい一致 | 単語境界・連続一致にボーナスを付けるスコアリング                 | **なし**（FTS5 trigram による部分一致のみ） |
+| 1-5 | 複数単語クエリ                      | スペース区切りの全語を満たすものだけ残す（AND）                  | あり（部分一致の AND）                      |
+| 1-6 | 最大 100 件表示                     |                                                                  | 件数は設定値で制限                          |
 
 旧 fork の関連コミット: a9c7e09, e8b922a, 325fa02, 8eecb5c, e04b929, 137f38d
 旧 fork の関連ファイル: `Clipy/Sources/Search/*`, `LICENSE_FZF`, `ClipyTests/{FuzzyMatch,FuzzyMatchScoring,SearchService}Spec.swift`
@@ -64,13 +65,13 @@
 
 ### 機能 3. キーボードとマウス操作
 
-| 操作 | 動作 |
-|---|---|
-| ↑ / ↓（検索欄にカーソルがある状態） | 結果の選択を移動 |
-| Enter / テンキーの Enter（検索欄でもリストでも可） | 直前に使っていたアプリに戻って貼り付け |
-| シングルクリック / ダブルクリック | 貼り付け |
-| Tab | 検索欄 ⇔ 結果リストのフォーカスを切り替え |
-| Esc / パネル外をクリック | 閉じる |
+| 操作                                               | 動作                                      |
+| -------------------------------------------------- | ----------------------------------------- |
+| ↑ / ↓（検索欄にカーソルがある状態）                | 結果の選択を移動                          |
+| Enter / テンキーの Enter（検索欄でもリストでも可） | 直前に使っていたアプリに戻って貼り付け    |
+| シングルクリック / ダブルクリック                  | 貼り付け                                  |
+| Tab                                                | 検索欄 ⇔ 結果リストのフォーカスを切り替え |
+| Esc / パネル外をクリック                           | 閉じる                                    |
 
 - 本家の状況: メニュー検索に矢印・Enter 操作はあるが、Tab でのフォーカス移動やウィンドウ形式の UI はない
 - 旧 fork の関連コミット: bceae2a, acfbff5
@@ -105,25 +106,25 @@
 
 ## 3. 移植不要（本家で解決済み）
 
-| 旧 fork のコミット | 本家の対応 |
-|---|---|
-| fbb6f60, a34b41b, 851de1d, 650b795, 1765e3f（SPM 移行・Realm v20） | 本家も SPM に移行済み。Realm 自体を廃止 |
-| 790f310（非推奨 API の修正） | 本家は大部分を書き直し済み |
-| 78632b2（ステータスバーの `variableLength`） | 本家も `variableLength` |
-| 6a97a9c（アイドル時 CPU の削減。750µs → 250ms） | 本家は 500ms 間隔の Task に変更済み。貼り付け中はポーリングを停止（#810） |
-| 495ac6a, 7ce7413, 7cba910（テスト時のスキップ処理） | `isTesting` ガードで起動処理全体をスキップ |
-| 2ec3c18, e0925fc, 6684502（CI 修正） | 本家は CI を全面的に作り直し済み |
+| 旧 fork のコミット                                                 | 本家の対応                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| fbb6f60, a34b41b, 851de1d, 650b795, 1765e3f（SPM 移行・Realm v20） | 本家も SPM に移行済み。Realm 自体を廃止                                   |
+| 790f310（非推奨 API の修正）                                       | 本家は大部分を書き直し済み                                                |
+| 78632b2（ステータスバーの `variableLength`）                       | 本家も `variableLength`                                                   |
+| 6a97a9c（アイドル時 CPU の削減。750µs → 250ms）                    | 本家は 500ms 間隔の Task に変更済み。貼り付け中はポーリングを停止（#810） |
+| 495ac6a, 7ce7413, 7cba910（テスト時のスキップ処理）                | `isTesting` ガードで起動処理全体をスキップ                                |
+| 2ec3c18, e0925fc, 6684502（CI 修正）                               | 本家は CI を全面的に作り直し済み                                          |
 
 ## 4. 運用まわりの決定事項（`fork/customizations`）
 
-| 項目 | 決定 | 実装 |
-|---|---|---|
-| fastlane / fastlane match | fastlane のファイルは**残す**（ローカルビルドには影響しない） | `release.yml` は GitHub の Actions 設定で無効化する（4.2） |
-| 署名 | ad-hoc 署名でビルドする | `Fork.xcconfig` で上書きする（4.2） |
-| Sparkle の自動更新 | **無効化** | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替える（4.3） |
-| バージョン体系 | **本家の番号 + fork の番号**（例: `1.4.1+fork.1`） | 本家のバージョン行は触らず、fork の番号は xcconfig で持つ（4.4） |
-| CHANGELOG | 本家とは別に **fork 専用の CHANGELOG** を持つ | `CHANGELOG.fork.md`（4.5） |
-| Firebase（クラッシュレポートと利用ログ） | **無効化** | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替え、設定の「診断」を隠す（4.6） |
+| 項目                                     | 決定                                                          | 実装                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| fastlane / fastlane match                | fastlane のファイルは**残す**（ローカルビルドには影響しない） | `release.yml` は GitHub の Actions 設定で無効化する（4.2）                         |
+| 署名                                     | ad-hoc 署名でビルドする                                       | `Fork.xcconfig` で上書きする（4.2）                                                |
+| Sparkle の自動更新                       | **無効化**                                                    | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替える（4.3）                     |
+| バージョン体系                           | **本家の番号 + fork の番号**（例: `1.4.1+fork.1`）            | 本家のバージョン行は触らず、fork の番号は xcconfig で持つ（4.4）                   |
+| CHANGELOG                                | 本家とは別に **fork 専用の CHANGELOG** を持つ                 | `CHANGELOG.fork.md`（4.5）                                                         |
+| Firebase（クラッシュレポートと利用ログ） | **無効化**                                                    | コンパイル条件 `CLIPY_FORK` で no-op の実装に差し替え、設定の「診断」を隠す（4.6） |
 
 ### 4.1 共通方針: 本家ファイルへの変更を最小にする
 
@@ -194,19 +195,21 @@
 
 本家をマージしてコンフリクトしたときは、この一覧のフックだけを入れ直せばよい。
 
-| ファイル | 変更内容 | 目的 |
-|---|---|---|
-| `Configurations/Clipy.xcconfig` | 末尾に `#include? "Configurations/Fork.xcconfig"` | fork の設定を読み込む |
-| `.gitignore` | 末尾に `Configurations/Fork.local.xcconfig` | 手元だけの署名設定をコミットしない |
-| `Clipy/Sources/Dependencies/Sparkle.swift` | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled` | 自動更新を無効化する |
-| `Clipy/Supporting Files/Info.plist` | 末尾に `ClipyForkVersion` キー | fork のバージョンを持たせる |
-| `Clipy/Sources/Extensions/BundleExtensions.swift` | `appVersion` を `#if CLIPY_FORK` で切り替え + 末尾に `forkAppVersion` | バージョンを表示する |
-| `Clipy/Sources/Dependencies/Firebase.swift` | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled` | クラッシュレポートと利用ログの送信を無効化する |
-| `Clipy/Sources/Settings/GeneralSettingsView.swift` | 「診断」セクションを `#if !CLIPY_FORK` で囲む、直前のセクションの `bottomDivider` を `Self.showsDiagnostics` に + 末尾に `showsDiagnostics` | 効果のない送信スイッチを隠す |
+| ファイル                                           | 変更内容                                                                                                                                    | 目的                                           |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `Configurations/Clipy.xcconfig`                    | 末尾に `#include? "Configurations/Fork.xcconfig"`                                                                                           | fork の設定を読み込む                          |
+| `.gitignore`                                       | 末尾に `Configurations/Fork.local.xcconfig`                                                                                                 | 手元だけの署名設定をコミットしない             |
+| `Clipy/Sources/Dependencies/Sparkle.swift`         | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled`                                                                          | 自動更新を無効化する                           |
+| `Clipy/Supporting Files/Info.plist`                | 末尾に `ClipyForkVersion` キー                                                                                                              | fork のバージョンを持たせる                    |
+| `Clipy/Sources/Extensions/BundleExtensions.swift`  | `appVersion` を `#if CLIPY_FORK` で切り替え + 末尾に `forkAppVersion`                                                                       | バージョンを表示する                           |
+| `Clipy/Sources/Dependencies/Firebase.swift`        | `liveValue` を `#if CLIPY_FORK` で切り替え + 末尾に `forkDisabled`                                                                          | クラッシュレポートと利用ログの送信を無効化する |
+| `Clipy/Sources/Settings/GeneralSettingsView.swift` | 「診断」セクションを `#if !CLIPY_FORK` で囲む、直前のセクションの `bottomDivider` を `Self.showsDiagnostics` に + 末尾に `showsDiagnostics` | 効果のない送信スイッチを隠す                   |
 
 （任意で追加するもの: `SettingsPane.swift` でアップデートペインを隠す）
 
 ## 5. ブランチ構成
+
+> この章は当初の計画。検索ウィンドウは 2026-12-28 に `main` から外した（5.4）。現在の構成は `CLAUDE.md` を参照。
 
 **ユーザーから見て 1 つの機能になる単位でブランチを作り、それぞれ単独で本家に PR を送れるようにする。** fork 専用のカスタマイズは、それらとは別のブランチに分ける。
 
@@ -217,11 +220,11 @@ clipy/develop ─┬─ feature/search-window … 機能 1〜5（検索ウィン
 main = clipy/develop + 上のすべてのブランチを merge した統合ブランチ（普段使うビルドはここから作る）
 ```
 
-| ブランチ | ベース | 中身 | PR |
-|---|---|---|---|
+| ブランチ                | ベース          | 中身                                                                                                                                                                   | PR                |
+| ----------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | `feature/search-window` | `clipy/develop` | 検索ウィンドウ一式: 専用ホットキーと設定、インクリメンタルサーチ、fzf 方式のあいまい一致、プレビュー、キーボードとマウス操作、貼り付け時の並べ替え、結果からの履歴削除 | 本家に PR（1 本） |
-| `fork/customizations` | `clipy/develop` | 4 章の内容、`install.sh`、このドキュメント | PR しない |
-| `main` | — | 上のすべてを merge した統合ブランチ | — |
+| `fork/customizations`   | `clipy/develop` | 4 章の内容、`install.sh`、このドキュメント                                                                                                                             | PR しない         |
+| `main`                  | —               | 上のすべてを merge した統合ブランチ                                                                                                                                    | —                 |
 
 機能 6 の `feature/history-export-import` は、本家に #825 としてマージされたので削除した（2026-12-27）。
 
@@ -270,6 +273,19 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 - PR は 1 本で出す。事前に本家へ issue（または Discussion）で提案し、方向性と「1 本でよいか、分けたほうがよいか」を確認する。分割を求められたら 5 章のコミット単位で切り出す
 - 本家に受け入れられなかった場合でも、ブランチは fork の `main` にマージして使い続ける
 
+### 5.4 本家のメニュー検索への切り替え（2026-12-28 決定）
+
+5.3 の決定を変更し、独自の検索ウィンドウをやめて、本家のメニュー検索を拡張する。独自の UI を持たないほうが、本家との差分が小さく、追従しやすいため。
+
+| ブランチ                    | 内容                                                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `feature/fuzzy-menu-search` | 検索処理だけを差し替える。`FuzzyMatch` を検索ウィンドウから移し、履歴とスニペットを合わせたスコア上位 15 件を選ぶ。あいまい一致で拾えないもの（1000 文字より後ろの一致など）は、本家の全文検索で補う |
+| `feature/history-removal`   | 選択中の履歴を「修飾キー + Delete」で削除する。既定は ⌘ で、ベータ設定で変更できる。検索欄に常にフォーカスがあるため、単独の Delete は文字の削除に使う                                               |
+
+- なくなった機能: プレビュー、専用ホットキー、最大 100 件の表示、履歴とスニペットを混ぜた並び
+- 削除が使えるのは検索欄付きのメニューだけ。メニューバーのアイコンから開くメニューは `NSMenu` なので対象外
+- `feature/search-window` のブランチと worktree は、新しい検索で足りると分かるまで残す。その間は更新しない。消した後も、コミットは `main` の履歴に残る（最終コミットは `e99cc51`）
+
 ## 6. 作業ステップ
 
 1. ✅ **準備**
@@ -305,7 +321,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
    - 実施時に、約 1,000 件の import でアプリが固まる問題が見つかった。1 件ずつ保存していたため、変更通知のたびにメニューを作り直していた。1 回の書き込みでまとめて保存するように直した（`feature/history-export-import`）
 7. **本家への PR**（いずれも本家の `develop` 向け。互いに独立しているので順番は自由）
    1. ✅ `feature/history-export-import`（#825 でマージ済み）
-   2. `feature/search-window`
+   2. `feature/search-window`（保留。5.4 を参照）
 
 ### 6.1 ローカルのディレクトリ構成
 
@@ -313,9 +329,11 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 
 ```text
 ~/projects/private/mine/clipy/
-├── clipy-main/            [main]（.git 本体）
-├── clipy-upstream/        [fork/customizations]
-└── clipy-search-window/   [feature/search-window]
+├── clipy-main/                [main]（.git 本体）
+├── clipy-upstream/            [fork/customizations]
+├── clipy-fuzzy-menu-search/   [feature/fuzzy-menu-search]
+├── clipy-history-removal/     [feature/history-removal]
+└── clipy-search-window/       [feature/search-window]（保管用）
 ```
 
 - worktree を追加するときは `git -C clipy-main worktree add ../clipy-<name> <branch>` とする

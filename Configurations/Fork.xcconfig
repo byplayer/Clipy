@@ -15,7 +15,7 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) CLIPY_FORK
 
 // Fork release number on top of the upstream version: <upstream>+<CLIPY_FORK_VERSION>.
 // Reset to fork.1 whenever the upstream version (CFBundleShortVersionString) changes.
-CLIPY_FORK_VERSION = fork.1
+CLIPY_FORK_VERSION = fork.2
 
 // Optional machine-local settings that are not committed, such as a signing certificate.
 // Signing with a certificate keeps the Accessibility permission across builds; with ad-hoc
