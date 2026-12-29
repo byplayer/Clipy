@@ -330,7 +330,7 @@ main = clipy/develop + 上のすべてのブランチを merge した統合ブ�
 ```text
 ~/projects/private/mine/clipy/
 ├── clipy-main/                [main]（.git 本体）
-├── clipy-upstream/            [fork/customizations]
+├── clipy-customizations/      [fork/customizations]
 ├── clipy-fuzzy-menu-search/   [feature/fuzzy-menu-search]
 └── clipy-history-removal/     [feature/history-removal]
 ```
