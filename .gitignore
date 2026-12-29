@@ -165,3 +165,6 @@ Packages/*/Package.resolved
 
 # Fork-only machine-local build settings (see Configurations/Fork.local.xcconfig.example)
 Configurations/Fork.local.xcconfig
+
+# macOS Finder metadata
+.DS_Store
