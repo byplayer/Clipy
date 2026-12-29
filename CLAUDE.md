@@ -18,7 +18,7 @@
 | `feature/fuzzy-menu-search`  | `clipy-fuzzy-menu-search`  | 本家のメニュー検索を fzf 方式のあいまい一致とスコア順にする                  |
 | `feature/history-removal`    | `clipy-history-removal`    | メニューで選択中の履歴を「修飾キー + Delete」で削除する                      |
 | `feature/wait-until-timeout` | `clipy-wait-until-timeout` | テストの `waitUntil` に 30 秒の制限時間を付ける（本家 PR #868、issue #867）  |
-| `fork/customizations`        | `clipy-upstream`           | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
+| `fork/customizations`        | `clipy-customizations`     | fork 専用の変更（`CLIPY_FORK`、署名、`install.sh`、このファイル）。PR しない |
 | `feature/search-window`      | なし（削除済み）           | **保管用**。旧検索ウィンドウ一式。`main` にマージしない                      |
 
 - `main` = `clipy/develop` + `fork/customizations` + 各 `feature/*`（保管用の `feature/search-window` を除く。以下の「各 `feature/*`」も同じ）
